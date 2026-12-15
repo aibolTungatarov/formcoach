@@ -4,6 +4,8 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+  # Also makes system-provided strings (alert buttons etc.) Russian.
+  developmentLanguage: ru
 settings:
   base:
     SWIFT_VERSION: "6.0"
