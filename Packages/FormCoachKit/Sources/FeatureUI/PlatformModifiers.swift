@@ -30,4 +30,15 @@ extension View {
         self
         #endif
     }
+
+    /// Light title, buttons and status bar for a screen with a dark background.
+    /// Only this screen is affected, unlike with `preferredColorScheme`.
+    @ViewBuilder
+    func darkNavigationBar() -> some View {
+        #if os(iOS)
+        self.toolbarColorScheme(.dark, for: .navigationBar)
+        #else
+        self
+        #endif
+    }
 }

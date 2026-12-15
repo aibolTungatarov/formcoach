@@ -24,24 +24,30 @@ private let skeletonBones: [Bone] = [
     Bone(from: .rightHip, to: .rightKnee), Bone(from: .rightKnee, to: .rightAnkle),
 ]
 
-/// Draws a `PoseFrame` (normalized, top-left origin) stretched over the view's bounds.
+/// Draws a `PoseFrame` (normalized, top-left origin) over the view's bounds.
+/// With `imageAspectRatio` the pose is laid out like an aspect-filled camera preview of the same
+/// size; without it the normalized points are stretched over the bounds.
 /// Joints in `problemJoints`, and bones touching them, are drawn in red.
 public struct SkeletonOverlay: View {
     public var frame: PoseFrame?
     public var problemJoints: Set<Joint>
     public var lineWidth: CGFloat
     public var minConfidence: Double
+    /// Width / height of the image the pose was detected in.
+    public var imageAspectRatio: Double?
 
     public init(
         frame: PoseFrame?,
         problemJoints: Set<Joint> = [],
         lineWidth: CGFloat = 5,
-        minConfidence: Double = 0.3
+        minConfidence: Double = 0.3,
+        imageAspectRatio: Double? = nil
     ) {
         self.frame = frame
         self.problemJoints = problemJoints
         self.lineWidth = lineWidth
         self.minConfidence = minConfidence
+        self.imageAspectRatio = imageAspectRatio
     }
 
     public var body: some View {
@@ -49,13 +55,15 @@ public struct SkeletonOverlay: View {
         let problems = problemJoints
         let width = lineWidth
         let minConfidence = self.minConfidence
+        let imageAspectRatio = self.imageAspectRatio
 
         Canvas { context, size in
             guard let frame else { return }
+            let mapping = OverlayMapping(imageAspectRatio: imageAspectRatio, viewSize: size)
 
             func point(_ joint: Joint) -> CGPoint? {
                 guard let p = frame.point(joint, minConfidence: minConfidence) else { return nil }
-                return CGPoint(x: p.x * size.width, y: p.y * size.height)
+                return mapping.viewPoint(p)
             }
 
             let normal = Color.green

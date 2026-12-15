@@ -1,153 +1,202 @@
 import SwiftUI
 import FormEngine
+import PoseKit
 
-/// Drives the workout screen with a looping demo squat until the real camera pipeline lands.
-@MainActor
-@Observable
-final class DemoWorkoutSession {
-    static let repDuration: TimeInterval = 2.6
-
-    private(set) var isPaused = false
-    private var accumulated: TimeInterval = 0
-    private var runningSince: Date? = .now
-
-    func elapsed(at date: Date) -> TimeInterval {
-        accumulated + (runningSince.map { max(0, date.timeIntervalSince($0)) } ?? 0)
-    }
-
-    func togglePause() {
-        if isPaused { resume() } else { pause() }
-    }
-
-    func pause() {
-        guard let start = runningSince else { return }
-        accumulated += Date.now.timeIntervalSince(start)
-        runningSince = nil
-        isPaused = true
-    }
-
-    func resume() {
-        guard runningSince == nil else { return }
-        runningSince = .now
-        isPaused = false
-    }
-
-    struct Snapshot {
-        var frame: PoseFrame
-        var reps: Int
-        var problems: Set<Joint>
-    }
-
-    static func snapshot(elapsed: TimeInterval) -> Snapshot {
-        let reps = Int(elapsed / repDuration)
-        let phase = elapsed.truncatingRemainder(dividingBy: repDuration) / repDuration
-        // Every third rep the "knees cave in" near the bottom, to show problem highlighting.
-        let nearBottom = abs(phase - 0.5) < 0.2
-        let problems: Set<Joint> = (reps % 3 == 1 && nearBottom) ? [.leftKnee, .rightKnee] : []
-        return Snapshot(
-            frame: DemoData.squatFrame(phase: phase, timestamp: elapsed),
-            reps: reps,
-            problems: problems
-        )
-    }
-}
-
-/// Full-screen workout: camera (placeholder), skeleton overlay, rep counter, set timer and controls.
+/// Full-screen workout: camera preview, skeleton overlay, rep counter, set timer and controls.
 public struct WorkoutView: View {
     private let exercise: Exercise
-    @State private var session = DemoWorkoutSession()
+    @State private var session: LiveWorkoutSession
     @State private var report: SetReport?
+    @State private var isEmptySetAlertPresented = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(exercise: Exercise) {
         self.exercise = exercise
+        _session = State(initialValue: LiveWorkoutSession(exercise: exercise))
     }
 
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: session.isPaused)) { context in
-            let elapsed = session.elapsed(at: context.date)
-            let snapshot = DemoWorkoutSession.snapshot(elapsed: elapsed)
+        ZStack {
+            Color.black.ignoresSafeArea()
 
-            ZStack {
-                cameraPlaceholder
-
-                SkeletonOverlay(frame: snapshot.frame, problemJoints: snapshot.problems)
-                    .ignoresSafeArea()
-
-                VStack(spacing: 16) {
-                    topBar(elapsed: elapsed)
-                    if !snapshot.problems.isEmpty {
-                        problemBanner
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                    }
-                    Spacer()
-                    repCounter(snapshot.reps)
-                    controls(reps: snapshot.reps, elapsed: elapsed)
+            switch session.phase {
+            case .cameraDenied:
+                CameraDeniedView()
+            case .failed:
+                ContentUnavailableView {
+                    Label("Не удалось запустить камеру", systemImage: "video.slash")
+                } actions: {
+                    Button("Повторить") { session.start() }
+                        .buttonStyle(.glassProminent)
                 }
-                .padding()
-                .animation(.snappy, value: snapshot.problems.isEmpty)
+            case .idle, .starting, .running, .stopped:
+                WorkoutPicture(session: session)
+                    .ignoresSafeArea()
+                WorkoutHUD(session: session, finish: finish)
             }
         }
         .environment(\.colorScheme, .dark)
         .navigationTitle(exercise.displayName)
         .inlineNavigationTitle()
+        .darkNavigationBar()
         .hiddenTabBar()
+        .toolbar {
+            if session.cameraState != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Сменить камеру", systemImage: "arrow.triangle.2.circlepath.camera") {
+                        session.switchCamera()
+                    }
+                }
+            }
+        }
         .navigationDestination(item: $report) { report in
             SetReportView(report: report)
         }
-    }
-
-    // MARK: - Pieces
-
-    private var cameraPlaceholder: some View {
-        ZStack {
-            Color.black
-            VStack(spacing: 8) {
-                Image(systemName: "camera")
-                    .font(.largeTitle)
-                Text("Камера появится на этапе 1")
-                    .font(.callout)
-            }
-            .foregroundStyle(.white.opacity(0.35))
-            .offset(y: -120)
+        .alert("Нет засчитанных повторений", isPresented: $isEmptySetAlertPresented) {
+            Button("Продолжить подход", role: .cancel) { session.resume() }
+            Button("Выйти", role: .destructive) { dismiss() }
+        } message: {
+            Text("Встань в кадр целиком и сделай хотя бы одно полное повторение — тогда появится разбор.")
         }
-        .ignoresSafeArea()
+        // Coming back from the report starts a new set.
+        .onAppear {
+            session.start()
+            setScreenAlwaysOn(true)
+        }
+        .onDisappear {
+            session.stop()
+            setScreenAlwaysOn(false)
+        }
+        .onChange(of: scenePhase) {
+            // The user may be returning from Settings.
+            if scenePhase == .active, session.phase == .cameraDenied { session.start() }
+        }
     }
 
-    private func topBar(elapsed: TimeInterval) -> some View {
+    private func finish() {
+        guard session.repCount > 0 else {
+            // A report without reps would only say "0 из 100".
+            session.pause()
+            isEmptySetAlertPresented = true
+            return
+        }
+        session.stop()
+        report = provisionalSetReport(
+            exercise: exercise, reps: session.completedReps, duration: session.elapsed
+        )
+    }
+
+    /// The phone stands a few meters away during a set, so nobody can keep it awake by touch.
+    private func setScreenAlwaysOn(_ isOn: Bool) {
+        #if os(iOS)
+        UIApplication.shared.isIdleTimerDisabled = isOn
+        #endif
+    }
+}
+
+// MARK: - Picture
+
+/// Camera preview with the skeleton. Both fill the same bounds, so they line up.
+private struct WorkoutPicture: View {
+    let session: LiveWorkoutSession
+
+    var body: some View {
+        ZStack {
+            #if os(iOS)
+            if let camera = session.camera, let state = session.cameraState {
+                CameraPreview(camera: camera, position: state.position)
+            }
+            #endif
+            SkeletonOverlay(
+                frame: session.frame,
+                problemJoints: session.problemJoints,
+                imageAspectRatio: session.imageAspectRatio
+            )
+            .opacity(session.isPaused ? 0.35 : 1)
+        }
+    }
+}
+
+// MARK: - Controls
+
+private struct WorkoutHUD: View {
+    let session: LiveWorkoutSession
+    let finish: () -> Void
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    var body: some View {
+        VStack(spacing: 16) {
+            topBar
+            if let notice = cameraNotice {
+                banner(notice, systemImage: "video.slash.fill", tint: .gray)
+            } else if let issue = session.currentIssue {
+                banner(issue.cue, systemImage: issue.symbolName, tint: issue.tint)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            Spacer()
+            if verticalSizeClass == .compact {
+                HStack(spacing: 16) {
+                    repCounter(size: 48)
+                    controls
+                }
+            } else {
+                repCounter(size: 96)
+                controls
+            }
+        }
+        .padding()
+        .animation(.snappy, value: session.currentIssue)
+    }
+
+    private var topBar: some View {
         HStack {
-            Label(exercise.cameraHint, systemImage: "camera.viewfinder")
+            Label(session.exercise.cameraHint, systemImage: "camera.viewfinder")
                 .font(.caption)
                 .lineLimit(1)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .glassEffect()
             Spacer()
-            Label(Self.format(elapsed), systemImage: "timer")
-                .font(.headline.monospacedDigit())
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .glassEffect()
+            if session.isDemo {
+                Text("Демо")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .glassEffect(.regular.tint(Color.orange.opacity(0.5)))
+            }
+            ElapsedTimeLabel(session: session)
         }
         .foregroundStyle(.white)
     }
 
-    private var problemBanner: some View {
-        Label("Колени заваливаются внутрь — разведи их по линии носков", systemImage: "exclamationmark.triangle.fill")
-            .font(.subheadline.weight(.semibold))
+    /// Explains why the picture is frozen, if it is.
+    private var cameraNotice: String? {
+        switch session.cameraState?.interruption {
+        case .inUseByAnotherApp: "Камера занята другим приложением"
+        case .overheated: "iPhone перегрелся, камера приостановлена"
+        case .other: "Камера приостановлена"
+        case nil: nil
+        }
+    }
+
+    private func banner(_ text: String, systemImage: String, tint: Color) -> some View {
+        Label(text, systemImage: systemImage)
+            .font(.title3.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .glassEffect(.regular.tint(Color.red.opacity(0.6)), in: .rect(cornerRadius: 16))
+            .glassEffect(.regular.tint(tint.opacity(0.6)), in: .rect(cornerRadius: 16))
     }
 
-    private func repCounter(_ reps: Int) -> some View {
+    private func repCounter(size: CGFloat) -> some View {
         VStack(spacing: 0) {
-            Text("\(reps)")
-                .font(.system(size: 96, weight: .bold, design: .rounded))
+            Text("\(session.repCount)")
+                .font(.system(size: size, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
-                .animation(.snappy, value: reps)
-            Text("повторений")
+                .animation(.snappy, value: session.repCount)
+            Text(session.isPaused ? "пауза" : "повторений")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -157,7 +206,7 @@ public struct WorkoutView: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
     }
 
-    private func controls(reps: Int, elapsed: TimeInterval) -> some View {
+    private var controls: some View {
         HStack(spacing: 16) {
             Button {
                 session.togglePause()
@@ -170,10 +219,7 @@ public struct WorkoutView: View {
             }
             .buttonStyle(.glass)
 
-            Button {
-                session.pause()
-                report = DemoData.sampleReport(exercise: exercise, repCount: reps, duration: elapsed)
-            } label: {
+            Button(action: finish) {
                 Label("Завершить", systemImage: "flag.checkered")
                     .frame(maxWidth: .infinity)
             }
@@ -181,10 +227,59 @@ public struct WorkoutView: View {
         }
         .controlSize(.large)
         .font(.headline)
+        .disabled(session.phase != .running)
+    }
+}
+
+/// A separate view, so that the time, which changes with every frame, redraws nothing else.
+private struct ElapsedTimeLabel: View {
+    let session: LiveWorkoutSession
+
+    var body: some View {
+        Label(
+            Duration.seconds(session.elapsed).formatted(.time(pattern: .minuteSecond(padMinuteToLength: 1))),
+            systemImage: "timer"
+        )
+        .font(.headline.monospacedDigit())
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .glassEffect()
+    }
+}
+
+// MARK: - Camera access
+
+/// Shown instead of the workout when the user has not allowed camera access.
+private struct CameraDeniedView: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Нет доступа к камере", systemImage: "video.slash")
+        } description: {
+            Text("FormCoach видит твою позу через камеру и по ней проверяет технику. Видео не покидает iPhone. Разреши доступ в Настройках.")
+        } actions: {
+            #if os(iOS)
+            Button("Открыть Настройки") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .buttonStyle(.glassProminent)
+            #endif
+        }
+    }
+}
+
+extension FormIssue {
+    fileprivate var symbolName: String {
+        self == .bodyNotVisible ? "figure.stand" : "exclamationmark.triangle.fill"
     }
 
-    static func format(_ seconds: TimeInterval) -> String {
-        Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
+    fileprivate var tint: Color {
+        switch severity {
+        case .info: .blue
+        case .warning: .orange
+        case .critical: .red
+        }
     }
 }
 
