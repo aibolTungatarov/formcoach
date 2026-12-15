@@ -281,22 +281,4 @@ struct LiveWorkoutSessionTests {
             .filter { !CGRect(origin: .zero, size: size).contains($0) }
         #expect(outside.isEmpty)
     }
-
-    @Test("The provisional report has one entry per completed rep")
-    func report() {
-        let reps = [
-            FormEngine.RepResult(
-                summary: RepSummary(index: 1, startTime: 0, endTime: 2, minMetric: 80), issues: []
-            ),
-            FormEngine.RepResult(
-                summary: RepSummary(index: 2, startTime: 2, endTime: 4, minMetric: 120), issues: [.insufficientDepth]
-            ),
-        ]
-        let report = provisionalSetReport(exercise: .squat, reps: reps, duration: 4)
-        #expect(report.reps.map(\.number) == [1, 2])
-        #expect(report.reps[0].score == 100)
-        #expect(report.reps[1].score < 100)
-        #expect(report.reps[1].issues == [FormIssue.insufficientDepth.cue])
-        #expect(report.duration == 4)
-    }
 }

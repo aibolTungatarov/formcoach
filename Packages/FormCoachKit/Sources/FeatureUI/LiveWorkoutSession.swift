@@ -37,6 +37,8 @@ final class LiveWorkoutSession {
 
     /// Exercise time in seconds: excludes pauses and periods without images.
     private(set) var elapsed: TimeInterval = 0
+    /// When the set started running; `nil` before that.
+    private(set) var startedAt: Date?
     /// Reps completed in this set. Indices are consecutive and times are in `elapsed` seconds.
     private(set) var completedReps: [FormEngine.RepResult] = []
     var repCount: Int { completedReps.count }
@@ -168,6 +170,7 @@ final class LiveWorkoutSession {
         var stateUpdates: Task<Void, Never>?
         if !Task.isCancelled {
             phase = .running
+            startedAt = .now
             isDemo = usesFallback
             if let camera = provider as? CameraPoseProvider {
                 self.camera = camera
@@ -197,6 +200,7 @@ final class LiveWorkoutSession {
 
     private func resetSet() {
         completedReps = []
+        startedAt = nil
         elapsed = 0
         isPaused = false
         isDemo = false

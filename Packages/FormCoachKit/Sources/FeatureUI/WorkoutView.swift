@@ -1,6 +1,7 @@
 import SwiftUI
 import FormEngine
 import PoseKit
+import SwiftData
 
 /// Full-screen workout: camera preview, skeleton overlay, rep counter, set timer and controls.
 public struct WorkoutView: View {
@@ -8,6 +9,9 @@ public struct WorkoutView: View {
     @State private var session: LiveWorkoutSession
     @State private var report: SetReport?
     @State private var isEmptySetAlertPresented = false
+    /// The finished set that could not be saved, while the user decides what to do with it.
+    @State private var unsavedSet: FinishedSet?
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -59,6 +63,16 @@ public struct WorkoutView: View {
         } message: {
             Text("Встань в кадр целиком и сделай хотя бы одно полное повторение — тогда появится разбор.")
         }
+        .alert(
+            "Не удалось сохранить подход",
+            isPresented: Binding(get: { unsavedSet != nil }, set: { if !$0 { unsavedSet = nil } }),
+            presenting: unsavedSet
+        ) { set in
+            Button("Повторить") { save(set) }
+            Button("Показать без сохранения", role: .cancel) { report = set.unsavedReport }
+        } message: { _ in
+            Text("Проверь, есть ли на iPhone свободное место.")
+        }
         // Coming back from the report starts a new set.
         .onAppear {
             session.start()
@@ -82,9 +96,21 @@ public struct WorkoutView: View {
             return
         }
         session.stop()
-        report = provisionalSetReport(
-            exercise: exercise, reps: session.completedReps, duration: session.elapsed
-        )
+        save(FinishedSet(
+            exercise: exercise,
+            startedAt: session.startedAt ?? .now,
+            duration: session.elapsed,
+            reps: session.completedReps
+        ))
+    }
+
+    private func save(_ set: FinishedSet) {
+        do {
+            report = try set.save(in: modelContext)
+        } catch {
+            // The alert's own dismissal clears `unsavedSet`, so a retry must set it afterwards.
+            Task { unsavedSet = set }
+        }
     }
 
     /// The phone stands a few meters away during a set, so nobody can keep it awake by touch.
@@ -153,7 +179,7 @@ private struct WorkoutHUD: View {
         HStack {
             Label(session.exercise.cameraHint, systemImage: "camera.viewfinder")
                 .font(.caption)
-                .lineLimit(1)
+                .lineLimit(2)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .glassEffect()
