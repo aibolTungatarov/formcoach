@@ -54,7 +54,7 @@ public struct WorkoutView: View {
             SetReportView(report: report)
         }
         .alert("Нет засчитанных повторений", isPresented: $isEmptySetAlertPresented) {
-            Button("Продолжить подход") { session.resume() }
+            Button("Продолжить подход", role: .cancel) { session.resume() }
             Button("Выйти", role: .destructive) { dismiss() }
         } message: {
             Text("Встань в кадр целиком и сделай хотя бы одно полное повторение — тогда появится разбор.")

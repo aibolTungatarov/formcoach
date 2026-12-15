@@ -74,8 +74,8 @@ actor DemoPoseProvider: PoseProvider {
         // The phase at which DemoData reaches this depth on the way down.
         let phase = acos(1 - 2 * min(max(depth, 0), 1)) / (2 * Double.pi)
         return DemoData.squatFrame(phase: phase).joints.mapValues { joint in
-            let body = Point(x: (joint.location.x - 0.62) * 0.75, y: (0.88 - joint.location.y) * 0.75)
-            return JointPoint(location: body.inImage(floor: 0.7), confidence: joint.confidence)
+            let body = Point(x: (joint.location.x - 0.62) * 0.62, y: (0.88 - joint.location.y) * 0.62)
+            return JointPoint(location: body.inImage(floor: 0.65), confidence: joint.confidence)
         }
     }
 
@@ -124,7 +124,7 @@ actor DemoPoseProvider: PoseProvider {
         // Hands on the hips.
         let elbow = shoulder + Point(x: -0.05, y: -0.085)
         return skeleton(
-            floor: 0.68, head: shoulder + up * 0.06, faceDirection: Point(x: 1, y: 0), neck: shoulder + up * 0.015,
+            floor: 0.65, head: shoulder + up * 0.06, faceDirection: Point(x: 1, y: 0), neck: shoulder + up * 0.015,
             shoulder: shoulder, elbow: elbow, wrist: hip + Point(x: 0.015, y: 0.02), hip: hip,
             nearLeg: (knee: frontKnee, ankle: frontAnkle), farLeg: (knee: backKnee, ankle: backAnkle)
         )
