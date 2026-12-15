@@ -125,11 +125,9 @@ public struct CoachChatView: View {
     private var statusText: String {
         let source = switch chat.modelStatus {
         case .ready:
-            "Отвечает ИИ на этом устройстве — он может ошибаться."
-        case .unsupportedLanguage:
-            "ИИ на этом устройстве пока не поддерживает русский язык, поэтому ответы — из встроенных подсказок."
-        case .unavailable:
-            "ИИ на этом устройстве сейчас недоступен, поэтому ответы — из встроенных подсказок."
+            "Отвечает ИИ на сервере — он может ошибаться. Ему отправляются твои вопросы, цель, уровень и сводка тренировок, но не видео."
+        case .notConfigured:
+            "ИИ-тренер не подключён в этой сборке, поэтому ответы — из встроенных подсказок."
         }
         return source + " Тренер не заменяет врача."
     }
@@ -243,7 +241,7 @@ private struct CoachMessageRow: View {
                         .foregroundStyle(.secondary)
                 }
                 if let source = message.source {
-                    CoachSourceLabel(source: source)
+                    CoachSourceLabel(source: source, fallbackReason: message.fallbackReason)
                 }
             }
         }

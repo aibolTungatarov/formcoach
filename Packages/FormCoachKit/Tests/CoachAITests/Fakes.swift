@@ -5,19 +5,19 @@ import Synchronization
 
 struct FakeError: Error {}
 
-/// Scripted model. Records prompts and how many sessions and simultaneous requests there were.
+/// Scripted model. Records the requests it gets.
 final class FakeModel: CoachLanguageModel {
     struct Log {
-        var prompts: [String] = []
-        var instructions: [String] = []
-        var sessionTurns: [[CoachChatTurn]] = []
-        var activePerSession: [Int: Int] = [:]
-        var maxActivePerSession = 0
+        var reviews: [SetSummaryInput] = []
+        var plans: [CoachPlanRequest] = []
+        var chats: [CoachChatRequest] = []
+
+        var isEmpty: Bool { reviews.isEmpty && plans.isEmpty && chats.isEmpty }
     }
 
-    typealias ReviewScript = @Sendable (_ onPartial: @Sendable (SetReviewDraft) -> Void) async throws -> SetReviewDraft
+    typealias ReviewScript = @Sendable () async throws -> SetReviewDraft
     typealias PlanScript = @Sendable () async throws -> WeeklyPlanDraft
-    /// `request` counts chat requests across all sessions, from zero.
+    /// `request` counts chat requests from zero.
     typealias ChatScript = @Sendable (
         _ request: Int, _ question: String, _ onPartial: @Sendable (String) -> Void
     ) async throws -> String
@@ -27,11 +27,10 @@ final class FakeModel: CoachLanguageModel {
     private let plan: PlanScript
     private let chat: ChatScript
     private let state = Mutex(Log())
-    private let chatRequests = Mutex(0)
 
     init(
         status: CoachModelStatus = .ready,
-        review: @escaping ReviewScript = { _ in throw FakeError() },
+        review: @escaping ReviewScript = { throw FakeError() },
         plan: @escaping PlanScript = { throw FakeError() },
         chat: @escaping ChatScript = { _, _, _ in throw FakeError() }
     ) {
@@ -43,57 +42,25 @@ final class FakeModel: CoachLanguageModel {
 
     var log: Log { state.withLock { $0 } }
 
-    private func record(instructions: String, prompt: String) {
-        state.withLock {
-            $0.instructions.append(instructions)
-            $0.prompts.append(prompt)
-        }
+    func generateReview(of set: SetSummaryInput) async throws -> SetReviewDraft {
+        state.withLock { $0.reviews.append(set) }
+        return try await review()
     }
 
-    func generateReview(
-        instructions: String,
-        prompt: String,
-        onPartial: @escaping @Sendable (SetReviewDraft) -> Void
-    ) async throws -> SetReviewDraft {
-        record(instructions: instructions, prompt: prompt)
-        return try await review(onPartial)
-    }
-
-    func generatePlan(instructions: String, prompt: String) async throws -> WeeklyPlanDraft {
-        record(instructions: instructions, prompt: prompt)
+    func generatePlan(for request: CoachPlanRequest) async throws -> WeeklyPlanDraft {
+        state.withLock { $0.plans.append(request) }
         return try await plan()
     }
 
-    func makeChatSession(
-        instructions: String,
-        turns: [CoachChatTurn],
-        history: any WorkoutHistoryProviding
-    ) -> any CoachChatSession {
-        let id = state.withLock {
-            $0.sessionTurns.append(turns)
-            return $0.sessionTurns.count
+    func answer(
+        to request: CoachChatRequest,
+        onPartial: @escaping @Sendable (String) -> Void
+    ) async throws -> String {
+        let index = state.withLock {
+            $0.chats.append(request)
+            return $0.chats.count - 1
         }
-        return Session(id: id, instructions: instructions, model: self)
-    }
-
-    private struct Session: CoachChatSession {
-        let id: Int
-        let instructions: String
-        let model: FakeModel
-
-        func answer(to question: String, onPartial: @escaping @Sendable (String) -> Void) async throws -> String {
-            model.record(instructions: instructions, prompt: question)
-            model.state.withLock {
-                $0.activePerSession[id, default: 0] += 1
-                $0.maxActivePerSession = max($0.maxActivePerSession, $0.activePerSession[id, default: 0])
-            }
-            defer { model.state.withLock { $0.activePerSession[id, default: 0] -= 1 } }
-            let request = model.chatRequests.withLock { count in
-                defer { count += 1 }
-                return count
-            }
-            return try await model.chat(request, question, onPartial)
-        }
+        return try await chat(index, request.question, onPartial)
     }
 }
 
@@ -152,4 +119,11 @@ struct Gate: Sendable {
 
     func open() { continuation.finish() }
     func wait() async { for await _ in stream {} }
+}
+
+/// Collects values from a `@Sendable` callback.
+final class Recorder: Sendable {
+    private let state = Mutex<[String]>([])
+    var values: [String] { state.withLock { $0 } }
+    func append(_ value: String) { state.withLock { $0.append(value) } }
 }

@@ -44,7 +44,7 @@ public final class ExerciseSet {
     public var duration: TimeInterval = 0
     /// Overall technique score for the set, 0...100.
     public var score: Int
-    /// Coach review text, filled in after the set (template or Foundation Models).
+    /// Coach review text, filled in after the set (template or AI).
     public var coachSummary: String?
 
     public var session: WorkoutSession?

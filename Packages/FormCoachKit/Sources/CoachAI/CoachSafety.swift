@@ -1,11 +1,5 @@
-/// Safety wording shared by the model instructions and the built-in answers.
+/// Safety wording of the built-in answers. The model's own rules are in server/src/prompts.ts.
 enum CoachSafety {
-    static let modelRule = """
-        Не давай медицинских советов, не ставь диагнозов и не предлагай лечение. \
-        Если пользователь говорит о боли, травме или плохом самочувствии, посоветуй сразу прекратить \
-        упражнение и обратиться к врачу.
-        """
-
     static let painAnswer = """
         Прекрати упражнение и не тренируйся через боль. Я не могу определить её причину и не даю \
         медицинских советов — обратись к врачу, прежде чем возвращаться к тренировкам.

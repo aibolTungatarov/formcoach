@@ -13,6 +13,10 @@ settings:
     DEVELOPMENT_TEAM: ""
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+# Coach server address and token; empty unless Config/Coach.xcconfig exists.
+configFiles:
+  Debug: Config/FormCoach.xcconfig
+  Release: Config/FormCoach.xcconfig
 packages:
   FormCoachKit:
     path: Packages/FormCoachKit
@@ -32,6 +36,11 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        CoachBaseURL: $(COACH_BASE_URL)
+        CoachAppToken: $(COACH_APP_TOKEN)
+        # Lets development builds talk to `wrangler dev` on the Mac.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSCameraUsageDescription: "FormCoach использует камеру, чтобы видеть вашу позу и проверять технику. Видео не покидает устройство."
         NSMicrophoneUsageDescription: "Микрофон нужен для голосовых команд во время тренировки."

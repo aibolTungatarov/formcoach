@@ -21,20 +21,3 @@ public struct CoachProfile: Sendable, Equatable, Codable {
         self.init(goal: Goal(rawValue: goalRawValue) ?? .technique, level: Level(rawValue: levelRawValue) ?? .beginner)
     }
 }
-
-extension CoachProfile {
-    /// For model prompts.
-    var promptText: String {
-        let goalText = switch goal {
-        case .technique: "улучшить технику"
-        case .strength: "стать сильнее"
-        case .fitness: "поддерживать форму и выносливость"
-        }
-        let levelText = switch level {
-        case .beginner: "новичок"
-        case .intermediate: "средний"
-        case .advanced: "опытный"
-        }
-        return "Цель пользователя: \(goalText). Уровень: \(levelText)."
-    }
-}

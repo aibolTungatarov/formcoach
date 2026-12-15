@@ -77,7 +77,7 @@ import Testing
         #expect(plan.days[0].exercises == [.init(exercise: .pushUp, sets: 3, reps: 12)])
         #expect(plan.days[1].exercises == [.init(exercise: .squat, sets: 1, reps: 5)])
         #expect(plan.days[1].focus.count == WeeklyPlanValidator.maxFocusLength)
-        #expect(plan.source == .foundationModels)
+        #expect(plan.source == .cloud)
         #expect(plan.historySetCount == 4)
     }
 
@@ -104,24 +104,26 @@ import Testing
         let history = FakeHistory([.make(.pushUp, score: 64)])
         let plan = try await CoachPlanService(model: model)
             .makePlan(for: CoachProfile(goal: .strength, level: .advanced), history: history)
-        #expect(plan.source == .foundationModels)
-        let prompt = try #require(model.log.prompts.first)
-        #expect(prompt.contains("стать сильнее"))
-        #expect(prompt.contains("опытный"))
-        #expect(prompt.contains("средняя техника 64 из 100"))
+        #expect(plan.source == .cloud)
+        #expect(plan.fallbackReason == nil)
+        let request = try #require(model.log.plans.first)
+        #expect(request.profile == CoachProfile(goal: .strength, level: .advanced))
+        #expect(request.history.contains("средняя техника 64 из 100"))
         #expect(history.requestedLimits == [CoachPlanService.historyLimit])
     }
 
     @Test func fallsBackWhenTheModelCannotHelp() async throws {
-        let models = [
-            FakeModel(status: .unavailable, plan: { Self.goodDraft }),
-            FakeModel(status: .unsupportedLanguage, plan: { Self.goodDraft }),
-            FakeModel(plan: { throw CoachModelError.refused }),
-            FakeModel(plan: { Draft(days: []) }),
+        let cases: [(FakeModel, CoachModelError?)] = [
+            (FakeModel(status: .notConfigured, plan: { Self.goodDraft }), nil),
+            (FakeModel(plan: { throw CoachModelError.offline }), .offline),
+            (FakeModel(plan: { throw CoachModelError.refused }), .refused),
+            (FakeModel(plan: { Draft(days: []) }), .unavailable),
         ]
-        for model in models {
+        for (model, reason) in cases {
             let plan = try await CoachPlanService(model: model).makePlan(for: CoachProfile(), history: EmptyWorkoutHistory())
-            #expect(plan == TemplatePlanGenerator().makePlan(for: CoachProfile()))
+            var expected = TemplatePlanGenerator().makePlan(for: CoachProfile())
+            expected.fallbackReason = reason
+            #expect(plan == expected)
         }
     }
 

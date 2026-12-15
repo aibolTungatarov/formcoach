@@ -145,6 +145,7 @@ describe("review", () => {
     const { response, network } = call("/v1/review", set, (body, init) => {
       expect(body.model).toBe("test-model");
       expect(body.system).toContain("медицинских советов");
+      expect(body.system).toContain("врачу");
       expect(body.system).toContain("не придумывай ошибок");
       expect(body.messages[0].content).toContain("приседания");
       expect(body.messages[0].content).toContain("76 из 100");

@@ -1,0 +1,6 @@
+// Build configuration of the app. Without Coach.xcconfig the AI coach is off
+// and the app uses its built-in tips.
+COACH_BASE_URL =
+COACH_APP_TOKEN =
+
+#include? "Coach.xcconfig"

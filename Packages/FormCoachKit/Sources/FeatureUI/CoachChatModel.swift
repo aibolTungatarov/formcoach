@@ -14,6 +14,8 @@ struct CoachChatMessage: Identifiable, Equatable {
     var state: State = .complete
     /// `nil` for the user's own messages and until the coach has said something.
     var source: SetReview.Source?
+    /// Why the AI's answer is missing, if it was asked.
+    var fallbackReason: CoachModelError?
     var suggestions: [String] = []
     var offersPlan = false
 }
@@ -72,6 +74,7 @@ final class CoachChatModel {
         update(id) {
             $0.text = answer.text
             $0.source = answer.source
+            $0.fallbackReason = answer.fallbackReason
             $0.suggestions = answer.suggestions
             $0.offersPlan = answer.offersPlan
             $0.state = answer.isFinal ? .complete : .streaming

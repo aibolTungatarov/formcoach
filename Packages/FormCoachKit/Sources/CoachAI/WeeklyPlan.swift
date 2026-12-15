@@ -37,14 +37,23 @@ public struct WeeklyPlan: Sendable, Equatable, Codable {
     /// Rest and safety advice. Always written by the app, never by the model.
     public var note: String
     public var source: SetReview.Source
+    /// Set when the model was asked but failed, so this is the built-in plan.
+    public var fallbackReason: CoachModelError?
     /// How many past sets the plan takes into account.
     public var historySetCount: Int
 
-    public init(days: [Day], note: String, source: SetReview.Source, historySetCount: Int) {
+    public init(
+        days: [Day],
+        note: String,
+        source: SetReview.Source,
+        historySetCount: Int,
+        fallbackReason: CoachModelError? = nil
+    ) {
         self.days = days
         self.note = note
         self.source = source
         self.historySetCount = historySetCount
+        self.fallbackReason = fallbackReason
     }
 }
 
@@ -115,7 +124,7 @@ enum WeeklyPlanValidator {
                 WeeklyPlan.Day(weekday: $0, focus: $1.focus, exercises: $1.items)
             },
             note: TemplatePlanGenerator.note(for: profile.goal),
-            source: .foundationModels,
+            source: .cloud,
             historySetCount: historySetCount
         )
     }

@@ -83,6 +83,8 @@ public struct SetReportView: View {
                 issues: report.reps.flatMap(\.issues),
                 score: report.score
             )) { review in
+                // A stand-in for a failed AI review isn't saved, so the AI gets another chance next time.
+                guard review.fallbackReason == nil else { return }
                 // The report stays useful if this fails; the review is made again next time.
                 try? WorkoutRepository(context: modelContext).saveCoachSummary(review.storedText, forSet: report.id)
             }

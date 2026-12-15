@@ -1,27 +1,45 @@
 import Foundation
 
-/// Whether the on-device model can be used for Russian text right now.
+/// Whether the app can ask the language model at all. Says nothing about the network:
+/// that only becomes known when a request fails.
 public enum CoachModelStatus: Sendable, Equatable {
     case ready
-    /// No Apple Intelligence on this device, it is turned off, or the model is still downloading.
-    case unavailable
-    /// The model works, but does not list Russian among its languages.
-    case unsupportedLanguage
+    /// This build has no coach server address.
+    case notConfigured
 }
 
-/// Why the model gave no usable answer. Every case leads to the built-in fallback;
-/// `contextOverflow` in the chat is first retried with a condensed session.
-public enum CoachModelError: Error, Equatable {
-    case unavailable
-    case unsupportedLanguage
-    /// Guardrail violation or refusal.
+/// Why the model gave no usable answer. Every case leads to the built-in fallback.
+public enum CoachModelError: String, Error, Sendable, Codable, CaseIterable {
+    /// No internet connection.
+    case offline
+    case timedOut
+    /// Too many requests, from this device or overall.
+    case busy
+    /// The model declined to answer.
     case refused
-    case contextOverflow
-    case failed(String)
+    /// The server does not accept this app's requests: wrong token, address or setup.
+    case rejected
+    /// The server or the model failed, or the connection broke.
+    case unavailable
+
+    /// For the user, next to the built-in text shown instead.
+    public var message: String {
+        switch self {
+        case .offline: "Нет подключения к интернету."
+        case .timedOut: "ИИ-тренер не ответил вовремя."
+        case .busy: "ИИ-тренер сейчас перегружен. Попробуй через минуту."
+        case .refused: "ИИ-тренер не смог на это ответить."
+        case .rejected: "Сервер ИИ-тренера не принял запрос приложения."
+        case .unavailable: "ИИ-тренер сейчас недоступен."
+        }
+    }
+
+    /// Models other than the cloud one may fail in their own ways.
+    init(anyError error: any Error) { self = (error as? CoachModelError) ?? .unavailable }
 }
 
-/// A review as the model produced it, possibly incomplete while streaming.
-public struct SetReviewDraft: Sendable, Equatable {
+/// A review as the model produced it, before cleanup.
+public struct SetReviewDraft: Sendable, Equatable, Decodable {
     public var summary: String
     public var tips: [String]
     public var encouragement: String
@@ -34,8 +52,8 @@ public struct SetReviewDraft: Sendable, Equatable {
 }
 
 /// A plan as the model produced it, before validation.
-public struct WeeklyPlanDraft: Sendable, Equatable {
-    public struct Item: Sendable, Equatable {
+public struct WeeklyPlanDraft: Sendable, Equatable, Decodable {
+    public struct Item: Sendable, Equatable, Decodable {
         public var exercise: String
         public var sets: Int
         public var reps: Int
@@ -47,7 +65,7 @@ public struct WeeklyPlanDraft: Sendable, Equatable {
         }
     }
 
-    public struct Day: Sendable, Equatable {
+    public struct Day: Sendable, Equatable, Decodable {
         public var focus: String
         public var exercises: [Item]
 
@@ -64,7 +82,7 @@ public struct WeeklyPlanDraft: Sendable, Equatable {
     }
 }
 
-/// A finished question and answer, used to rebuild a condensed chat session.
+/// A finished question and answer, sent along so the model remembers the conversation.
 public struct CoachChatTurn: Sendable, Equatable {
     public var question: String
     public var answer: String
@@ -75,76 +93,77 @@ public struct CoachChatTurn: Sendable, Equatable {
     }
 }
 
-/// Access to the language model, injectable so that the coach logic is testable without Apple Intelligence.
+/// What a weekly plan is based on.
+public struct CoachPlanRequest: Sendable, Equatable {
+    public var profile: CoachProfile
+    /// Workout summary as text.
+    public var history: String
+
+    public init(profile: CoachProfile, history: String) {
+        self.profile = profile
+        self.history = history
+    }
+}
+
+public struct CoachChatRequest: Sendable, Equatable {
+    public var question: String
+    /// Earlier questions and answers, oldest first.
+    public var turns: [CoachChatTurn]
+    public var profile: CoachProfile
+    /// Workout summary as text.
+    public var history: String
+
+    public init(question: String, turns: [CoachChatTurn], profile: CoachProfile, history: String) {
+        self.question = question
+        self.turns = turns
+        self.profile = profile
+        self.history = history
+    }
+}
+
+/// Access to the language model, injectable so that the coach logic is testable without a server.
 /// All methods run in the caller's task and must stop when it is cancelled.
 public protocol CoachLanguageModel: Sendable {
-    /// Checked before every request: availability changes at runtime.
     var status: CoachModelStatus { get }
 
-    /// Generates a review. `onPartial` receives the growing draft; the complete one is returned.
-    func generateReview(
-        instructions: String,
-        prompt: String,
-        onPartial: @escaping @Sendable (SetReviewDraft) -> Void
-    ) async throws -> SetReviewDraft
+    func generateReview(of set: SetSummaryInput) async throws -> SetReviewDraft
 
-    func generatePlan(instructions: String, prompt: String) async throws -> WeeklyPlanDraft
+    func generatePlan(for request: CoachPlanRequest) async throws -> WeeklyPlanDraft
 
-    /// Starts a chat session that already knows `turns` and can read `history` through a tool.
-    func makeChatSession(
-        instructions: String,
-        turns: [CoachChatTurn],
-        history: any WorkoutHistoryProviding
-    ) -> any CoachChatSession
-}
-
-/// One multi-turn chat. Callers must not send a question before the previous one has finished.
-public protocol CoachChatSession: Sendable {
     /// `onPartial` receives the whole answer so far, not just the new characters.
-    func answer(to question: String, onPartial: @escaping @Sendable (String) -> Void) async throws -> String
+    func answer(
+        to request: CoachChatRequest,
+        onPartial: @escaping @Sendable (String) -> Void
+    ) async throws -> String
 }
 
-/// Stand-in for platforms without a language model.
+/// Stand-in for builds without a coach server.
 public struct UnavailableCoachModel: CoachLanguageModel {
     public init() {}
 
-    public var status: CoachModelStatus { .unavailable }
+    public var status: CoachModelStatus { .notConfigured }
 
-    public func generateReview(
-        instructions: String,
-        prompt: String,
-        onPartial: @escaping @Sendable (SetReviewDraft) -> Void
-    ) async throws -> SetReviewDraft {
+    public func generateReview(of set: SetSummaryInput) async throws -> SetReviewDraft {
         throw CoachModelError.unavailable
     }
 
-    public func generatePlan(instructions: String, prompt: String) async throws -> WeeklyPlanDraft {
+    public func generatePlan(for request: CoachPlanRequest) async throws -> WeeklyPlanDraft {
         throw CoachModelError.unavailable
     }
 
-    public func makeChatSession(
-        instructions: String,
-        turns: [CoachChatTurn],
-        history: any WorkoutHistoryProviding
-    ) -> any CoachChatSession {
-        Session()
-    }
-
-    private struct Session: CoachChatSession {
-        func answer(to question: String, onPartial: @escaping @Sendable (String) -> Void) async throws -> String {
-            throw CoachModelError.unavailable
-        }
+    public func answer(
+        to request: CoachChatRequest,
+        onPartial: @escaping @Sendable (String) -> Void
+    ) async throws -> String {
+        throw CoachModelError.unavailable
     }
 }
 
-/// The model this device offers. Check `status` before relying on it.
 public enum CoachModelFactory {
-    public static func make() -> any CoachLanguageModel {
-        #if canImport(FoundationModels)
-        return FoundationModelsCoachModel()
-        #else
-        return UnavailableCoachModel()
-        #endif
+    /// The cloud model if the app's Info.plist says where its server is.
+    public static func make(bundle: Bundle = .main) -> any CoachLanguageModel {
+        guard let configuration = CloudCoachConfiguration(bundle: bundle) else { return UnavailableCoachModel() }
+        return CloudCoachModel(configuration: configuration)
     }
 }
 

@@ -7,25 +7,32 @@ extension EnvironmentValues {
 }
 
 /// Says discreetly where a coach text came from, so built-in tips are never taken for AI output.
+/// When the AI was asked but failed, says why.
 struct CoachSourceLabel: View {
     let source: SetReview.Source
+    var fallbackReason: CoachModelError?
 
     var body: some View {
-        Label(title, systemImage: symbol)
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            if let fallbackReason {
+                Label(fallbackReason.message, systemImage: "exclamationmark.icloud")
+            }
+            Label(title, systemImage: symbol)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 
     private var title: String {
         switch source {
-        case .foundationModels: "ИИ на устройстве"
+        case .cloud: "Ответ ИИ"
         case .template: "Встроенные подсказки"
         }
     }
 
     private var symbol: String {
         switch source {
-        case .foundationModels: "sparkles"
+        case .cloud: "sparkles"
         case .template: "text.book.closed"
         }
     }

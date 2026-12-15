@@ -1,0 +1,8 @@
+// Copy to Config/Coach.xcconfig (gitignored), fill in, then build again.
+// Never put the Anthropic API key here: it belongs only on the server.
+
+// `//` starts a comment in xcconfig files, hence the `$()` inside the address.
+COACH_BASE_URL = https:/$()/formcoach-coach.YOUR-SUBDOMAIN.workers.dev
+
+// The same value as the server's APP_TOKEN secret.
+COACH_APP_TOKEN =

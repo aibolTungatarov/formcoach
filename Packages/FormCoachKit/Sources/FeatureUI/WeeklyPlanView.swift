@@ -29,10 +29,10 @@ struct WeeklyPlanView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Закрыть", systemImage: "xmark") { dismiss() }
                 }
-                // The template always gives the same plan, so regenerating makes sense only for the model.
-                if plan?.source == .foundationModels {
+                // The template always gives the same plan, so regenerating makes sense only if the model was asked.
+                if let plan, plan.source == .cloud || plan.fallbackReason != nil {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Составить заново", systemImage: "arrow.clockwise") { plan = nil }
+                        Button("Составить заново", systemImage: "arrow.clockwise") { self.plan = nil }
                     }
                 }
             }
@@ -62,7 +62,7 @@ struct WeeklyPlanView: View {
             Text(plan.note)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            CoachSourceLabel(source: plan.source)
+            CoachSourceLabel(source: plan.source, fallbackReason: plan.fallbackReason)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -2,18 +2,18 @@ import SwiftUI
 import CoachAI
 import FormEngine
 
-/// The coach's review of one set: loading, streaming and done states.
+/// The coach's review of one set: loading and done states.
 /// The review is generated once per `input`, not on every redraw or reappearance.
 public struct CoachReviewCard: View {
     private let input: SetSummaryInput
     private let service: any CoachService
     private let onReview: (SetReview) -> Void
 
-    @State private var update: SetReviewUpdate?
-    /// The input `update` was made for.
+    @State private var review: SetReview?
+    /// The input `review` was made for.
     @State private var reviewedInput: SetSummaryInput?
 
-    /// - Parameter onReview: called once with the complete review, e.g. to save it.
+    /// - Parameter onReview: called with each complete review, e.g. to save it.
     public init(
         input: SetSummaryInput,
         service: any CoachService = CoachServiceFactory.make(),
@@ -31,24 +31,30 @@ public struct CoachReviewCard: View {
                 .foregroundStyle(.tint)
                 .accessibilityAddTraits(.isHeader)
 
-            if let update {
-                content(update.review)
-                if update.isFinal {
-                    CoachSourceLabel(source: update.review.source)
-                } else {
-                    progress("Тренер пишет…")
+            if let review {
+                content(review)
+                CoachSourceLabel(source: review.source, fallbackReason: review.fallbackReason)
+                if review.fallbackReason != nil {
+                    Button("Спросить ИИ ещё раз", systemImage: "arrow.clockwise") { self.review = nil }
+                        .buttonStyle(.bordered)
                 }
             } else {
-                progress("Разбираю подход…")
+                progress
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(.background.secondary, in: .rect(cornerRadius: 20))
-        .task(id: input) { await load() }
+        .task(id: Request(input: input, isReviewed: review != nil)) { await load() }
     }
 
-    private var isAI: Bool { update?.review.source == .foundationModels }
+    /// Loads again when the set changes or the user clears the review to retry.
+    private struct Request: Equatable {
+        var input: SetSummaryInput
+        var isReviewed: Bool
+    }
+
+    private var isAI: Bool { review?.source == .cloud }
     private var title: String { isAI ? "Разбор от ИИ-тренера" : "Разбор подхода" }
 
     private func content(_ review: SetReview) -> some View {
@@ -72,10 +78,10 @@ public struct CoachReviewCard: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func progress(_ text: String) -> some View {
+    private var progress: some View {
         HStack(spacing: 8) {
             ProgressView()
-            Text(text)
+            Text("Разбираю подход…")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -83,21 +89,19 @@ public struct CoachReviewCard: View {
     }
 
     private func load() async {
-        if reviewedInput == input, update?.isFinal == true { return }
-        update = nil
+        if reviewedInput == input, review != nil { return }
+        review = nil
         reviewedInput = input
+        let made: SetReview
         do {
-            for try await next in service.reviewStream(set: input) {
-                update = next
-                if next.isFinal { onReview(next.review) }
-            }
+            made = try await service.review(set: input)
         } catch {
             // Coaches fall back on their own; this only covers a custom service that does not.
-            guard !Task.isCancelled else { return }
-            let review = TemplateCoachService().makeReview(input)
-            update = SetReviewUpdate(review: review, isFinal: true)
-            onReview(review)
+            made = TemplateCoachService().makeReview(input)
         }
+        guard !Task.isCancelled else { return }
+        review = made
+        onReview(made)
     }
 }
 

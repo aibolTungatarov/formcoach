@@ -1,7 +1,7 @@
 import Foundation
 import FormEngine
 
-/// Turns history entries into facts: used by the model's tool, the built-in chat answers and the plan.
+/// Turns history entries into facts: sent to the model and used by the built-in chat answers and the plan.
 struct WorkoutHistoryReport: Sendable {
     struct ExerciseStats: Sendable, Equatable {
         var exercise: Exercise
@@ -15,7 +15,9 @@ struct WorkoutHistoryReport: Sendable {
         var topIssueCount: Int
     }
 
-    static let limitRange = 1...20
+    /// How many sets, and how much text, the chat model gets to see.
+    static let chatSetLimit = 20
+    static let maxChatCharacters = 4_000
     private static let minSetsForTrend = 4
 
     /// Newest first.
@@ -101,20 +103,15 @@ struct WorkoutHistoryReport: Sendable {
         date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "ru_RU")))
     }
 
-    // MARK: - Tool body
+    // MARK: - Chat
 
-    /// What the `getWorkoutHistory` tool returns. A storage failure becomes text, so the model can
+    /// The compact history sent with a chat question. A storage failure becomes text, so the model can
     /// tell the user about it instead of the whole answer failing.
-    static func toolOutput(
-        from history: any WorkoutHistoryProviding,
-        limit: Int,
-        exercise: Exercise?
-    ) async throws -> String {
-        let limit = min(max(limit, limitRange.lowerBound), limitRange.upperBound)
+    static func chatContext(from history: any WorkoutHistoryProviding) async throws -> String {
         do {
-            let report = WorkoutHistoryReport(entries: try await history.latest(limit, exercise: exercise))
+            let report = WorkoutHistoryReport(entries: try await history.latest(chatSetLimit))
             guard !report.entries.isEmpty else { return emptyText }
-            return "\(report.summaryText)\n\nПодходы, сначала новые:\n\(report.listText)"
+            return "\(report.summaryText)\n\nПодходы, сначала новые:\n\(report.listText)".truncated(to: maxChatCharacters)
         } catch {
             try rethrowIfCancelled(error)
             return unavailableText

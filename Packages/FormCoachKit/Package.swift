@@ -18,7 +18,7 @@ let package = Package(
         .target(name: "FormEngine"),
         // Camera capture + Vision body pose -> FormEngine.PoseFrame.
         .target(name: "PoseKit", dependencies: ["FormEngine"]),
-        // On-device LLM coach (Foundation Models) with a template fallback.
+        // AI coach: client of the coach server (server/), with a template fallback.
         .target(name: "CoachAI", dependencies: ["FormEngine"]),
         // SwiftData models for workouts, sets and reps.
         .target(name: "Persistence", dependencies: ["FormEngine"]),

@@ -2,7 +2,7 @@ import Foundation
 import FormEngine
 
 /// Deterministic Russian review without a language model.
-/// Used on devices without Apple Intelligence and as a fallback when generation fails.
+/// Used when no coach server is configured and as a fallback when it can't be reached.
 public struct TemplateCoachService: CoachService {
     /// How many distinct issues to turn into tips.
     public var maxTips: Int
