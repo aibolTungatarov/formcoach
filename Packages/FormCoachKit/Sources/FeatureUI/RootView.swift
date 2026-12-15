@@ -31,7 +31,7 @@ struct MainTabView: View {
                 ProgressScreen()
             }
             Tab("Тренер", systemImage: "bubble.left.and.bubble.right") {
-                CoachChatPlaceholderView()
+                CoachChatView()
             }
         }
     }
