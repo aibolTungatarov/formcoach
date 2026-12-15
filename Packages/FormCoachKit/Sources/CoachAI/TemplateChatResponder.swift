@@ -1,3 +1,4 @@
+import Foundation
 import FormEngine
 
 /// Chat answers without a language model: known topics by word stems, progress from real history.
@@ -102,7 +103,8 @@ struct TemplateChatResponder: Sendable {
         }
         let first = WorkoutHistoryReport.dateText(oldest.date), last = WorkoutHistoryReport.dateText(newest.date)
         let period = first == last ? last : "\(first) — \(last)"
-        return "Вот что сохранено за \(period):\n\n\(report.summaryText)"
+        let summary = report.summaryText.replacingOccurrences(of: "\n", with: "\n\n")
+        return "Вот что сохранено за \(period):\n\n\(summary)"
     }
 
     private func volumeText(_ profile: CoachProfile) -> String {
