@@ -1,9 +1,12 @@
 import SwiftUI
 import CoachAI
 import FormEngine
+import Persistence
+import SwiftData
 
 /// Results of a finished set: overall score, per-rep issues and the AI coach card.
 public struct SetReportView: View {
+    @Environment(\.modelContext) private var modelContext
     private let report: SetReport
 
     public init(report: SetReport) {
@@ -58,13 +61,32 @@ public struct SetReportView: View {
         .frame(maxWidth: .infinity)
     }
 
+    @ViewBuilder
     private var coachCard: some View {
-        CoachReviewCard(input: SetSummaryInput(
-            exercise: report.exercise,
-            reps: report.reps.count,
-            issues: report.reps.flatMap(\.issues),
-            score: report.score
-        ))
+        if let saved = report.coachSummary {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Разбор подхода", systemImage: "text.bubble")
+                    .font(.headline)
+                    .foregroundStyle(.tint)
+                    .accessibilityAddTraits(.isHeader)
+                Text(saved)
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(.background.secondary, in: .rect(cornerRadius: 20))
+        } else {
+            CoachReviewCard(input: SetSummaryInput(
+                exercise: report.exercise,
+                reps: report.reps.count,
+                issues: report.reps.flatMap(\.issues),
+                score: report.score
+            )) { review in
+                // The report stays useful if this fails; the review is made again next time.
+                try? WorkoutRepository(context: modelContext).saveCoachSummary(review.storedText, forSet: report.id)
+            }
+        }
     }
 
     private var repsSection: some View {

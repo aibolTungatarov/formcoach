@@ -49,6 +49,7 @@ public struct AppRootView: View {
         case .ready(let container, let isTemporary):
             RootView()
                 .environment(\.isStoreTemporary, isTemporary)
+                .environment(\.workoutHistory, StoredWorkoutHistory(container: container))
                 .modelContainer(container)
         case .failed:
             StoreFailureView(
