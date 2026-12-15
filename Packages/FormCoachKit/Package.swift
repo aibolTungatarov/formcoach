@@ -1,0 +1,30 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "FormCoachKit",
+    defaultLocalization: "ru",
+    platforms: [.iOS("26.0"), .macOS("26.0")],
+    products: [
+        .library(name: "FormEngine", targets: ["FormEngine"]),
+        .library(name: "PoseKit", targets: ["PoseKit"]),
+        .library(name: "CoachAI", targets: ["CoachAI"]),
+        .library(name: "Persistence", targets: ["Persistence"]),
+        .library(name: "FeatureUI", targets: ["FeatureUI"]),
+    ],
+    targets: [
+        // Pure Swift: geometry, filtering, rep counting, form rules. No Apple-only frameworks,
+        // so it builds and tests on Linux and macOS without a simulator.
+        .target(name: "FormEngine"),
+        // Camera capture + Vision body pose -> FormEngine.PoseFrame.
+        .target(name: "PoseKit", dependencies: ["FormEngine"]),
+        // On-device LLM coach (Foundation Models) with a template fallback.
+        .target(name: "CoachAI", dependencies: ["FormEngine"]),
+        // SwiftData models for workouts, sets and reps.
+        .target(name: "Persistence", dependencies: ["FormEngine"]),
+        // SwiftUI screens.
+        .target(name: "FeatureUI", dependencies: ["FormEngine", "PoseKit", "CoachAI", "Persistence"]),
+        .testTarget(name: "FormEngineTests", dependencies: ["FormEngine"]),
+        .testTarget(name: "PoseKitTests", dependencies: ["PoseKit"]),
+    ]
+)

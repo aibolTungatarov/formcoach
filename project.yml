@@ -1,0 +1,47 @@
+name: FormCoach
+options:
+  bundleIdPrefix: dev.aibol
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  FormCoachKit:
+    path: Packages/FormCoachKit
+targets:
+  FormCoach:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: FormCoachKit
+        product: FeatureUI
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: FormCoach
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: "FormCoach использует камеру, чтобы видеть вашу позу и проверять технику. Видео не покидает устройство."
+        NSMicrophoneUsageDescription: "Микрофон нужен для голосовых команд во время тренировки."
+        NSHealthShareUsageDescription: "FormCoach читает пульс, чтобы показывать нагрузку."
+        NSHealthUpdateUsageDescription: "FormCoach сохраняет тренировки в приложение «Здоровье»."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  FormCoach:
+    build:
+      targets:
+        FormCoach: all
+    test:
+      gatherCoverageData: true
