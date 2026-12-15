@@ -19,7 +19,11 @@ jobs:
   build-and-test:
     name: Build app & test FormCoachKit
     # macOS 26 (Tahoe) runners ship Xcode 26 and the iOS 26 simulator runtime.
-    runs-on: macos-26
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
