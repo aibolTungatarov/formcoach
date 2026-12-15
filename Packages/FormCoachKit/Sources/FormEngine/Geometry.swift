@@ -23,9 +23,10 @@ public enum Geometry {
         let len1 = (v1x * v1x + v1y * v1y).squareRoot()
         let len2 = (v2x * v2x + v2y * v2y).squareRoot()
         guard len1 > epsilon, len2 > epsilon else { return nil }
-        let cosine = (v1x * v2x + v1y * v2y) / (len1 * len2)
-        let clamped = min(1, max(-1, cosine))
-        return degrees(acos(clamped))
+        // atan2 stays accurate near 0 and 180 degrees, where acos loses about half its precision.
+        let dot = v1x * v2x + v1y * v2y
+        let cross = v1x * v2y - v1y * v2x
+        return degrees(atan2(abs(cross), dot))
     }
 
     /// Euclidean distance between two points, with `x` scaled by `aspectRatio`.
