@@ -11,13 +11,13 @@ struct PoseCoordinatesTests {
         #expect(abs(p.y - 0.2) < 1e-9)
     }
 
-    @Test("Corners map to corners", arguments: [(vx: Double, vy: Double, ex: Double, ey: Double)]([
+    @Test("Corners map to corners", arguments: [
         (0.0, 0.0, 0.0, 1.0),
         (1.0, 0.0, 1.0, 1.0),
         (0.0, 1.0, 0.0, 0.0),
         (1.0, 1.0, 1.0, 0.0),
         (0.5, 0.5, 0.5, 0.5),
-    ]))
+    ] as [(vx: Double, vy: Double, ex: Double, ey: Double)])
     func corners(_ c: (vx: Double, vy: Double, ex: Double, ey: Double)) {
         let p = PoseCoordinates.topLeftNormalized(visionX: c.vx, visionY: c.vy)
         #expect(p == Point2D(x: c.ex, y: c.ey))

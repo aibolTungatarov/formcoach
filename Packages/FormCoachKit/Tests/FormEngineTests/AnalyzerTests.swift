@@ -9,7 +9,7 @@ import Testing
         let reps = completedReps(events)
         #expect(analyzer.repCount == 3)
         #expect(reps.count == 3)
-        #expect(reps.allSatisfy(\.isClean))
+        #expect(reps.allSatisfy { $0.isClean })
         #expect(issues(events).isEmpty)
         #expect(reps.allSatisfy { abs($0.summary.minMetric - 80) < 0.5 })
     }
@@ -66,7 +66,7 @@ import Testing
     }
 
     @Test func caveInIsNotCheckedFromTheSide() {
-        var analyzer = SquatAnalyzer()
+        let analyzer = SquatAnalyzer()
         let frame = SyntheticPose.sideSquat(kneeAngle: 90, timestamp: 0)
         #expect(analyzer.kneeToAnkleRatio(in: frame) == nil)
     }
@@ -123,7 +123,7 @@ import Testing
         var analyzer = PushUpAnalyzer()
         let reps = completedReps(run(&analyzer, frames(bottom: 80)))
         #expect(reps.count == 3)
-        #expect(reps.allSatisfy(\.isClean))
+        #expect(reps.allSatisfy { $0.isClean })
     }
 
     @Test func shallowPushUpsAreFlagged() {
@@ -160,7 +160,7 @@ import Testing
         var analyzer = LungeAnalyzer()
         let reps = completedReps(run(&analyzer, SyntheticPose.squatFrames(reps: 3, bottom: 90, torsoLean: 10)))
         #expect(reps.count == 3)
-        #expect(reps.allSatisfy(\.isClean))
+        #expect(reps.allSatisfy { $0.isClean })
     }
 
     @Test func shallowLungesAreFlagged() {
