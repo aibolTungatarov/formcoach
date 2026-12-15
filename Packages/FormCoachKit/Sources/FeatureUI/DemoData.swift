@@ -1,5 +1,6 @@
 import Foundation
 import FormEngine
+import Persistence
 
 /// Mock data used by previews and by the placeholder screens until real data sources land.
 public enum DemoData {
@@ -60,39 +61,62 @@ public enum DemoData {
     // MARK: - Reports
 
     public static func sampleReport(exercise: Exercise = .squat, repCount: Int = 8, duration: TimeInterval = 42) -> SetReport {
-        let count = max(repCount, 1)
-        let issues = typicalIssues(for: exercise)
-        let reps = (1...count).map { number -> RepResult in
-            if number % 3 == 2 {
-                return RepResult(number: number, score: 66 + number % 5, issues: [issues[0]])
-            } else if number == count, count > 3 {
-                return RepResult(number: number, score: 74, issues: [issues[1]])
-            } else {
-                return RepResult(number: number, score: 90 + number % 4, issues: [])
-            }
-        }
-        return SetReport(exercise: exercise, date: .now, duration: duration, reps: reps)
+        SetReport(exercise: exercise, date: .now, duration: duration, reps: sampleReps(exercise: exercise, count: repCount))
     }
 
-    private static func typicalIssues(for exercise: Exercise) -> [String] {
+    /// Engine reps: every third one has a typical issue and the last one is too shallow.
+    static func sampleReps(exercise: Exercise, count: Int) -> [FormEngine.RepResult] {
+        guard count > 0 else { return [] }
+        return (1...count).map { number in
+            let issues: [FormIssue] = if number % 3 == 2 {
+                [typicalIssue(for: exercise)]
+            } else if number == count, count > 3 {
+                [.insufficientDepth]
+            } else {
+                []
+            }
+            let start = Double(number - 1) * 2.6
+            return FormEngine.RepResult(
+                summary: RepSummary(index: number, startTime: start, endTime: start + 2.4, minMetric: 85),
+                issues: issues
+            )
+        }
+    }
+
+    private static func typicalIssue(for exercise: Exercise) -> FormIssue {
         switch exercise {
-        case .squat: ["Колени заваливаются внутрь", "Недостаточная глубина"]
-        case .pushUp: ["Таз провисает", "Неполная амплитуда"]
-        case .lunge: ["Колено выходит за носок", "Корпус наклоняется вперёд"]
+        case .squat: .kneesCaveIn
+        case .pushUp: .hipsSagging
+        case .lunge: .torsoTooFarForward
         }
     }
 
     // MARK: - Progress
 
-    /// Eight weeks of mock stats, oldest first.
-    public static func weeklyStats(endingAt now: Date = .now, calendar: Calendar = .current) -> [WeeklyStat] {
-        let reps = [42, 60, 55, 78, 90, 84, 110, 126]
-        let scores = [61.0, 64, 70, 68, 74, 79, 82, 86]
-        let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
-        return reps.indices.compactMap { index in
-            let offset = index - (reps.count - 1)
-            guard let start = calendar.date(byAdding: .weekOfYear, value: offset, to: thisWeek) else { return nil }
-            return WeeklyStat(weekStart: start, reps: reps[index], score: scores[index])
+    /// Eight weeks of mock sets with one week off, newest first.
+    static func sampleSets(endingAt now: Date = .now, calendar: Calendar = .current) -> [WorkoutSetSnapshot] {
+        let repsPerSet = [12, 14, 10, 12, 0, 9, 8, 6]
+        return repsPerSet.enumerated().flatMap { weeksAgo, count -> [WorkoutSetSnapshot] in
+            guard count > 0, let date = calendar.date(byAdding: .weekOfYear, value: -weeksAgo, to: now) else { return [] }
+            return Exercise.allCases.enumerated().map { offset, exercise in
+                let reps = sampleReps(exercise: exercise, count: count + offset)
+                return WorkoutSetSnapshot(
+                    id: UUID(),
+                    exerciseRawValue: exercise.rawValue,
+                    date: date.addingTimeInterval(-300 * Double(offset)),
+                    duration: Double(reps.count) * 2.6,
+                    score: TechniqueScoring.score(reps: reps),
+                    reps: reps.map {
+                        WorkoutSetSnapshot.Rep(
+                            index: $0.summary.index,
+                            startTime: $0.summary.startTime,
+                            duration: $0.summary.duration,
+                            score: TechniqueScoring.score(rep: $0),
+                            issueRawValues: $0.issues.map(\.rawValue)
+                        )
+                    }
+                )
+            }
         }
     }
 

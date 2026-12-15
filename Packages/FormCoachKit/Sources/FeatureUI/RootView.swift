@@ -1,6 +1,9 @@
 import SwiftUI
+import SwiftData
+import Persistence
 
-/// App root: onboarding on first launch, then the main tabs.
+/// Onboarding on first launch, then the main tabs. Needs a `ModelContainer` in the environment;
+/// `AppRootView` provides it.
 public struct RootView: View {
     @AppStorage(AppStorageKeys.hasCompletedOnboarding) private var hasCompletedOnboarding = false
 
@@ -39,8 +42,10 @@ struct MainTabView: View {
 
 #Preview("Root") {
     RootView()
+        .modelContainer(for: PersistenceController.modelTypes, inMemory: true)
 }
 
 #Preview("Tabs") {
     MainTabView()
+        .modelContainer(for: PersistenceController.modelTypes, inMemory: true)
 }

@@ -48,37 +48,47 @@ public struct RepResult: Identifiable, Hashable, Sendable {
 
 /// Summary of a finished set (UI model).
 public struct SetReport: Identifiable, Hashable, Sendable {
+    /// Id of the saved set, when there is one.
     public let id: UUID
     public let exercise: Exercise
     public let date: Date
     public let duration: TimeInterval
     public let reps: [RepResult]
+    /// 0...100. For a saved set it is the stored score, so every screen shows the same number.
+    public let score: Int
+    /// Coach review saved with the set, if any.
+    public let coachSummary: String?
 
-    public init(id: UUID = UUID(), exercise: Exercise, date: Date, duration: TimeInterval, reps: [RepResult]) {
+    /// - Parameter score: pass the stored score of a saved set; by default it is computed from `reps`.
+    public init(
+        id: UUID = UUID(),
+        exercise: Exercise,
+        date: Date,
+        duration: TimeInterval,
+        reps: [RepResult],
+        score: Int? = nil,
+        coachSummary: String? = nil
+    ) {
         self.id = id
         self.exercise = exercise
         self.date = date
         self.duration = duration
         self.reps = reps
-    }
-
-    /// Average rep score, 0...100.
-    public var score: Int {
-        guard !reps.isEmpty else { return 0 }
-        let total = reps.reduce(0) { $0 + $1.score }
-        return Int((Double(total) / Double(reps.count)).rounded())
+        self.score = score ?? TechniqueScoring.setScore(repScores: reps.map(\.score))
+        self.coachSummary = coachSummary
     }
 }
 
 /// Aggregated stats for one week, for the progress charts.
-public struct WeeklyStat: Identifiable, Sendable {
+public struct WeeklyStat: Identifiable, Hashable, Sendable {
     public let weekStart: Date
     public let reps: Int
-    public let score: Double
+    /// Average technique score, `nil` for a week without training.
+    public let score: Double?
 
     public var id: Date { weekStart }
 
-    public init(weekStart: Date, reps: Int, score: Double) {
+    public init(weekStart: Date, reps: Int, score: Double?) {
         self.weekStart = weekStart
         self.reps = reps
         self.score = score

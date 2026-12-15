@@ -5,7 +5,7 @@ import FeatureUI
 struct FormCoachApp: App {
     var body: some Scene {
         WindowGroup {
-            RootView()
+            AppRootView()
         }
     }
 }

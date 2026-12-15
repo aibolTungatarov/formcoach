@@ -10,16 +10,30 @@ public struct SetReportView: View {
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                header
-                coachCard
-                repsSection
+        Group {
+            if report.reps.isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    VStack(spacing: 24) {
+                        header
+                        coachCard
+                        repsSection
+                    }
+                    .padding()
+                }
             }
-            .padding()
         }
         .navigationTitle("Итоги подхода")
         .inlineNavigationTitle()
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView(
+            "Повторений нет",
+            systemImage: "figure.strengthtraining.traditional",
+            description: Text("Подход не сохранён. Проверь, что всё тело видно в кадре, и выполняй движение на полную амплитуду.")
+        )
     }
 
     private var header: some View {
@@ -36,6 +50,9 @@ public struct SetReportView: View {
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
+            Text(report.date, format: .dateTime.day().month(.wide).hour().minute())
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -141,5 +158,11 @@ func scoreColor(_ score: Int) -> Color {
 #Preview {
     NavigationStack {
         SetReportView(report: DemoData.sampleReport())
+    }
+}
+
+#Preview("No reps") {
+    NavigationStack {
+        SetReportView(report: DemoData.sampleReport(repCount: 0))
     }
 }

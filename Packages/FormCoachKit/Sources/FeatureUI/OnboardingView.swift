@@ -2,8 +2,6 @@ import SwiftUI
 
 /// First-launch flow: three explanation pages and a setup page with goal and level.
 public struct OnboardingView: View {
-    @AppStorage(AppStorageKeys.trainingGoal) private var goal: TrainingGoal = .technique
-    @AppStorage(AppStorageKeys.trainingLevel) private var level: TrainingLevel = .beginner
     @State private var page = 0
 
     private let onFinish: () -> Void
@@ -64,29 +62,9 @@ public struct OnboardingView: View {
             Text("Расскажи о себе")
                 .font(.largeTitle.bold())
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Цель")
-                    .font(.headline)
-                Picker("Цель", selection: $goal) {
-                    ForEach(TrainingGoal.allCases) { goal in
-                        Text(goal.title).tag(goal)
-                    }
-                }
-                .pickerStyle(.segmented)
-            }
+            TrainingProfilePickers()
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Уровень")
-                    .font(.headline)
-                Picker("Уровень", selection: $level) {
-                    ForEach(TrainingLevel.allCases) { level in
-                        Text(level.title).tag(level)
-                    }
-                }
-                .pickerStyle(.segmented)
-            }
-
-            Text("Это поможет тренеру подбирать подсказки и нагрузку. Изменить можно в любой момент.")
+            Text("Это поможет тренеру подбирать подсказки и нагрузку. Изменить можно в любой момент в настройках на вкладке «Прогресс».")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
