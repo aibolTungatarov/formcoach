@@ -26,5 +26,7 @@ let package = Package(
         .target(name: "FeatureUI", dependencies: ["FormEngine", "PoseKit", "CoachAI", "Persistence"]),
         .testTarget(name: "FormEngineTests", dependencies: ["FormEngine"]),
         .testTarget(name: "PoseKitTests", dependencies: ["PoseKit"]),
+        .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "FormEngine"]),
+        .testTarget(name: "FeatureUITests", dependencies: ["FeatureUI", "Persistence", "FormEngine"]),
     ]
 )

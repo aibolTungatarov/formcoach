@@ -3,10 +3,12 @@ import FormEngine
 import SwiftData
 
 /// One workout: a sequence of sets, possibly of different exercises.
+/// `WorkoutRecorder` decides which session a new set belongs to.
 @Model
 public final class WorkoutSession {
     @Attribute(.unique) public var id: UUID
     public var startedAt: Date
+    /// End of the last saved set.
     public var endedAt: Date?
     public var note: String?
 
@@ -38,6 +40,8 @@ public final class ExerciseSet {
     public var order: Int
     public var startedAt: Date
     public var endedAt: Date?
+    /// Active time in seconds, without pauses, so it can be less than `endedAt - startedAt`.
+    public var duration: TimeInterval = 0
     /// Overall technique score for the set, 0...100.
     public var score: Int
     /// Coach review text, filled in after the set (template or Foundation Models).
@@ -54,6 +58,7 @@ public final class ExerciseSet {
         order: Int = 0,
         startedAt: Date = .now,
         endedAt: Date? = nil,
+        duration: TimeInterval = 0,
         score: Int = 0,
         coachSummary: String? = nil
     ) {
@@ -62,6 +67,7 @@ public final class ExerciseSet {
         self.order = order
         self.startedAt = startedAt
         self.endedAt = endedAt
+        self.duration = duration
         self.score = score
         self.coachSummary = coachSummary
     }
@@ -83,7 +89,7 @@ public final class ExerciseSet {
 public final class RepRecord {
     /// 1-based position within the set.
     public var index: Int
-    /// Seconds from the start of the set.
+    /// Seconds from the start of the first rep of the set.
     public var startTime: TimeInterval
     public var duration: TimeInterval
     /// Technique score of this rep, 0...100.
@@ -102,5 +108,8 @@ public final class RepRecord {
         self.issueRawValues = issueRawValues
     }
 
-    public var isClean: Bool { issueRawValues.isEmpty }
+    /// `true` when there are no technique errors; setup hints don't count.
+    public var isClean: Bool {
+        issueRawValues.allSatisfy { FormIssue(rawValue: $0)?.isTechniqueError == false }
+    }
 }

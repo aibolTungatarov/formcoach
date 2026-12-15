@@ -1,20 +1,44 @@
 import Foundation
 import SwiftData
 
+/// First version of the store. When a stored property changes in a way SwiftData can't migrate
+/// on its own, freeze copies of these models here and add `SchemaV2` plus a migration stage.
+public enum SchemaV1: VersionedSchema {
+    public static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
+
+    public static var models: [any PersistentModel.Type] {
+        [WorkoutSession.self, ExerciseSet.self, RepRecord.self]
+    }
+}
+
+enum WorkoutMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
+
 /// Builds the app's SwiftData container.
 public enum PersistenceController {
     /// All persistent model types, in one place for the container and migrations.
-    public static var modelTypes: [any PersistentModel.Type] {
-        [WorkoutSession.self, ExerciseSet.self, RepRecord.self]
-    }
+    public static var modelTypes: [any PersistentModel.Type] { SchemaV1.models }
 
     public static var schema: Schema {
-        Schema(modelTypes)
+        Schema(versionedSchema: SchemaV1.self)
     }
 
     /// - Parameter inMemory: `true` for previews and tests: nothing is written to disk.
     public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
-        return try ModelContainer(for: schema, configurations: [configuration])
+        // CloudKit is off explicitly: it doesn't support unique attributes.
+        try makeContainer(ModelConfiguration(
+            schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none
+        ))
+    }
+
+    /// Opens or creates the store at `url`. An unreadable file is left untouched and the error is thrown.
+    public static func makeContainer(url: URL) throws -> ModelContainer {
+        try makeContainer(ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+    }
+
+    private static func makeContainer(_ configuration: ModelConfiguration) throws -> ModelContainer {
+        try ModelContainer(for: schema, migrationPlan: WorkoutMigrationPlan.self, configurations: [configuration])
     }
 }
