@@ -19,17 +19,26 @@
 - `VisionJointMapping` — соответствие `HumanBodyPoseObservation.JointName` ↔ `FormEngine.Joint`.
 
 ### CoachAI
-Разбор подхода после его окончания.
-- `CoachService.review(set: SetSummaryInput) async throws -> SetReview`.
-- `FoundationModelsCoachService` — on-device LLM (`LanguageModelSession`, guided generation через `@Generable`), если модель доступна и поддерживает русский.
-- `TemplateCoachService` — детерминированный русский текст без LLM; также фолбэк при ошибке генерации.
-- `CoachServiceFactory.make()` выбирает реализацию.
+Разбор подхода, чат с тренером и план на неделю. Не зависит от хранилища и UI.
+
+- **Доступ к модели** — протокол `CoachLanguageModel` (`status`, разбор, план, сессия чата). `FoundationModelsCoachModel` работает с Apple Foundation Models (`@Generable`, `streamResponse`, `Tool`), в тестах подставляется сценарная модель. `status` проверяется перед каждым запросом: `ready`, `unavailable` или `unsupportedLanguage` (`SystemLanguageModel.supportsLocale` для русского). В симуляторе iOS 26.2 русского в списке языков модели нет, поэтому там работает встроенный вариант.
+- **Разбор подхода** — `CoachService`: `review(set:)` и `reviewStream(set:)`, который отдаёт растущий `SetReview` и последним — итоговый (`isFinal`). `FoundationModelsCoachService` пишет моделью, `TemplateCoachService` — детерминированно по шаблону. `CoachServiceFactory.make()` выбирает реализацию.
+- **История** — протокол `WorkoutHistoryProviding` и значения `WorkoutHistoryEntry`. Модель читает её через инструмент `getWorkoutHistory`, встроенные ответы и план — напрямую.
+- **План** — `CoachPlanService` → `WeeklyPlan`. Черновик модели проходит `WeeklyPlanValidator`: только поддерживаемые упражнения, подходы, повторения и число дней в пределах уровня; дни недели и примечание о безопасности назначает приложение. Иначе план строит `TemplatePlanGenerator` по цели, уровню и истории.
+- **Чат** — актор `CoachConversation`. Сессия изымается на время запроса и возвращается только после успеха, поэтому в одной сессии не бывает двух запросов сразу, а отменённая не используется повторно. Когда контекст почти заполнен, создаётся новая сессия с последними репликами; при переполнении запрос один раз повторяется в пустой сессии. Без модели отвечает `TemplateChatResponder`: темы определяет `CoachTopic` по основам слов, незнакомый вопрос честно признаётся незнакомым.
+
+Правила для всех трёх частей:
+- любая ошибка модели (недоступна, язык, guardrail, переполнение) заканчивается встроенным вариантом, отмена — `CancellationError` (поток при отмене потребителя завершается без итогового значения);
+- `SetReview.Source` указывает происхождение текста, и UI его показывает: шаблон не выдаётся за ИИ;
+- на вопрос о боли всегда отвечает приложение, а не модель: прекратить упражнение и обратиться к врачу.
 
 ### Persistence
 SwiftData: `WorkoutSession` → `ExerciseSet` → `RepRecord` (каскадное удаление). Ошибки техники хранятся как raw-значения строками, чтобы хранилище не зависело от набора правил. `PersistenceController.makeContainer(inMemory:)` создаёт `ModelContainer` (in-memory — для превью и тестов).
 
 ### FeatureUI
 Экраны SwiftUI и view-модели: выбор упражнения, тренировка с камерой и скелетом, итог подхода, история. Единственный модуль, который знает обо всех остальных.
+
+Тренер: `CoachReviewCard` (разбор подхода; готовый текст отдаёт через `onReview`), `CoachChatView`, `WeeklyPlanView`. История передаётся через `@Environment(\.workoutHistory)`; по умолчанию она пустая, реальное хранилище подключается в корне приложения.
 
 ## Поток данных
 
