@@ -45,22 +45,44 @@ public struct SetReview: Sendable, Equatable, Codable {
     }
 }
 
+/// A step of a streamed review. `review` always holds everything received so far.
+public struct SetReviewUpdate: Sendable, Equatable {
+    public var review: SetReview
+    /// `true` for the last update. Its source may differ from the partial ones:
+    /// when generation fails midway, the final review comes from the template.
+    public var isFinal: Bool
+
+    public init(review: SetReview, isFinal: Bool) {
+        self.review = review
+        self.isFinal = isFinal
+    }
+}
+
 /// Produces a post-set review. Implementations must be safe to call from any task.
+/// Throws `CancellationError` when cancelled; other failures should end in a fallback review.
 public protocol CoachService: Sendable {
     func review(set: SetSummaryInput) async throws -> SetReview
+
+    /// The same review, delivered progressively. Ends with one final update. If the consuming task
+    /// is cancelled, the stream ends without a final update and generation stops.
+    func reviewStream(set: SetSummaryInput) -> AsyncThrowingStream<SetReviewUpdate, any Error>
+}
+
+extension CoachService {
+    /// For coaches that have nothing to show until they are done.
+    public func reviewStream(set: SetSummaryInput) -> AsyncThrowingStream<SetReviewUpdate, any Error> {
+        cancellableStream { yield in
+            yield(SetReviewUpdate(review: try await review(set: set), isFinal: true))
+        }
+    }
 }
 
 /// Picks the best coach available on this device.
 public enum CoachServiceFactory {
-    /// Foundation Models when the on-device model is available and speaks Russian,
-    /// otherwise the template coach.
-    public static func make() -> any CoachService {
-        #if canImport(FoundationModels)
-        if FoundationModelsCoachService.isAvailable {
-            return FoundationModelsCoachService(fallback: TemplateCoachService())
-        }
-        #endif
-        return TemplateCoachService()
+    /// The on-device model when it is available and supports Russian, otherwise the template coach.
+    public static func make(model: any CoachLanguageModel = CoachModelFactory.make()) -> any CoachService {
+        guard model.status == .ready else { return TemplateCoachService() }
+        return FoundationModelsCoachService(fallback: TemplateCoachService(), model: model)
     }
 }
 

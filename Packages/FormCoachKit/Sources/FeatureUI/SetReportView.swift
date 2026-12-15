@@ -1,4 +1,5 @@
 import SwiftUI
+import CoachAI
 import FormEngine
 
 /// Results of a finished set: overall score, per-rep issues and the AI coach card.
@@ -58,19 +59,12 @@ public struct SetReportView: View {
     }
 
     private var coachCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Разбор от ИИ-тренера", systemImage: "sparkles")
-                .font(.headline)
-                .foregroundStyle(.tint)
-            Text("Хороший темп и стабильная глубина. В нескольких повторениях колени уходили внутрь — сосредоточься на этом в следующем подходе.")
-                .redacted(reason: .placeholder)
-            Text("Скоро здесь появится персональный разбор каждого подхода.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.background.secondary, in: .rect(cornerRadius: 20))
+        CoachReviewCard(input: SetSummaryInput(
+            exercise: report.exercise,
+            reps: report.reps.count,
+            issues: report.reps.flatMap(\.issues),
+            score: report.score
+        ))
     }
 
     private var repsSection: some View {
