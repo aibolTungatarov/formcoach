@@ -3,6 +3,7 @@ import SwiftUI
 /// First-launch flow: three explanation pages and a setup page with goal and level.
 public struct OnboardingView: View {
     @State private var page = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let onFinish: () -> Void
     private let lastPage = 3
@@ -42,7 +43,7 @@ public struct OnboardingView: View {
 
             Button {
                 if page < lastPage {
-                    withAnimation { page += 1 }
+                    withAnimation(reduceMotion ? nil : .default) { page += 1 }
                 } else {
                     onFinish()
                 }
@@ -58,6 +59,13 @@ public struct OnboardingView: View {
     }
 
     private var setupPage: some View {
+        ScrollView {
+            setupContent
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var setupContent: some View {
         VStack(alignment: .leading, spacing: 24) {
             Text("Расскажи о себе")
                 .font(.largeTitle.bold())
@@ -67,9 +75,8 @@ public struct OnboardingView: View {
             Text("Это поможет тренеру подбирать подсказки и нагрузку. Изменить можно в любой момент в настройках на вкладке «Прогресс».")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-
-            Spacer()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(24)
         .padding(.top, 32)
     }
@@ -81,24 +88,35 @@ private struct OnboardingStep: View {
     let text: LocalizedStringKey
 
     var body: some View {
+        // Scrolls only when large text needs it.
+        ScrollView {
+            content
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .defaultScrollAnchor(UnitPoint(x: 0.5, y: 0.4), for: .alignment)
+    }
+
+    private var content: some View {
         VStack(spacing: 24) {
-            Spacer()
             Image(systemName: symbol)
                 .font(.system(size: 72))
                 .foregroundStyle(.tint)
                 .frame(width: 140, height: 140)
                 .glassEffect(.regular, in: .circle)
+                .accessibilityHidden(true)
             Text(title)
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text(text)
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            Spacer()
-            Spacer()
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 32)
+        // Room for the page dots.
+        .padding(.vertical, 48)
     }
 }
 

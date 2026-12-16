@@ -32,14 +32,15 @@ public struct ExercisePickerView: View {
 
 struct ExerciseCard: View {
     let exercise: Exercise
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: exercise.symbolName)
-                .font(.title)
-                .foregroundStyle(.tint)
-                .frame(width: 56, height: 56)
-                .background(Color.accentColor.opacity(0.15), in: .rect(cornerRadius: 14))
+        // Beside an icon, very large text would break into single syllables.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout {
+            ExerciseIcon(symbolName: exercise.symbolName, size: 56, textStyle: .title)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(exercise.displayName)
@@ -57,10 +58,33 @@ struct ExerciseCard: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tertiary)
                 .padding(.top, 4)
+                .accessibilityHidden(true)
         }
         .padding()
         .background(.background.secondary, in: .rect(cornerRadius: 20))
         .contentShape(.rect(cornerRadius: 20))
+    }
+}
+
+/// Exercise symbol on a tinted tile that grows together with the text.
+struct ExerciseIcon: View {
+    let symbolName: String
+    @ScaledMetric private var size: CGFloat
+
+    init(symbolName: String, size: CGFloat, textStyle: Font.TextStyle) {
+        self.symbolName = symbolName
+        _size = ScaledMetric(wrappedValue: size, relativeTo: textStyle)
+    }
+
+    var body: some View {
+        Image(systemName: symbolName)
+            .resizable()
+            .scaledToFit()
+            .padding(size * 0.18)
+            .foregroundStyle(.tint)
+            .frame(width: size, height: size)
+            .background(Color.accentColor.opacity(0.15), in: .rect(cornerRadius: size / 4))
+            .accessibilityHidden(true)
     }
 }
 

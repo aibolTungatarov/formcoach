@@ -96,6 +96,7 @@ public struct SetReportView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Повторения")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             ForEach(report.reps) { rep in
                 RepRow(rep: rep)
             }
@@ -107,7 +108,10 @@ public struct SetReportView: View {
 struct ScoreRing: View {
     let score: Int
     var lineWidth: CGFloat = 14
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
 
+    /// Grows with the text, but must still fit on the screen.
+    private var ringScale: CGFloat { min(max(scale, 1), 1.6) }
     private var progress: Double { Double(min(max(score, 0), 100)) / 100 }
 
     var body: some View {
@@ -120,49 +124,71 @@ struct ScoreRing: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text("\(score)")
-                    .font(.system(size: 48, weight: .bold, design: .rounded))
+                    .font(.system(size: 48 * ringScale, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text("из 100")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
-        .frame(width: 160, height: 160)
+        .frame(width: 160 * ringScale, height: 160 * ringScale)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Оценка техники \(score) из 100")
     }
 }
 
+/// The number keeps the text color, because colored digits are hard to read; the tile shows the rating.
+struct ScoreBadge: View {
+    let score: Int
+
+    var body: some View {
+        Text("\(score)")
+            .font(.headline.monospacedDigit())
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(scoreColor(score).opacity(0.25), in: .capsule)
+            .accessibilityLabel("Оценка \(score)")
+    }
+}
+
 struct RepRow: View {
     let rep: RepResult
+    @ScaledMetric(relativeTo: .headline) private var numberSize: CGFloat = 32
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(rep.number)")
                 .font(.headline.monospacedDigit())
-                .frame(width: 32, height: 32)
-                .background(scoreColor(rep.score).opacity(0.2), in: .circle)
+                .frame(minWidth: numberSize, minHeight: numberSize)
+                .background(.quaternary, in: .circle)
+                .accessibilityLabel("Повторение \(rep.number)")
 
             VStack(alignment: .leading, spacing: 4) {
                 if rep.issues.isEmpty {
-                    Label("Чисто", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                    Label {
+                        Text("Чисто")
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    }
                 } else {
                     ForEach(rep.issues, id: \.self) { issue in
-                        Label(issue, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
+                        Label {
+                            Text(issue)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
                     }
                 }
             }
             .font(.subheadline)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text("\(rep.score)")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(scoreColor(rep.score))
+            ScoreBadge(score: rep.score)
         }
         .padding(12)
         .background(.background.secondary, in: .rect(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
     }
 }
 

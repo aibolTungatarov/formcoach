@@ -67,6 +67,8 @@ struct RestBar: View {
                 .controlSize(.large)
             }
         }
+        // The bar lies over the report; larger text would leave no room to read it.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding()
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
         .padding(.horizontal)

@@ -143,6 +143,16 @@
         }
       }
     },
+    "iPhone нагрелся, техника проверяется реже" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone is warm, so technique is checked less often"
+          }
+        }
+      }
+    },
     "iPhone перегрелся, камера приостановлена" : {
       "localizations" : {
         "en" : {
@@ -939,6 +949,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly Plan"
+          }
+        }
+      }
+    },
+    "Повторение %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rep %lld"
           }
         }
       }

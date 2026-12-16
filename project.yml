@@ -16,6 +16,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     # Lets scripts/check-localization.py see the strings used in the code.
     SWIFT_EMIT_LOC_STRINGS: YES
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 # Coach server address and token; empty unless Config/Coach.xcconfig exists.
 configFiles:
   Debug: Config/FormCoach.xcconfig
@@ -41,7 +42,8 @@ targets:
         CFBundleLocalizations: [ru, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         NSSupportsLiveActivities: true
         CoachBaseURL: $(COACH_BASE_URL)
         CoachAppToken: $(COACH_APP_TOKEN)

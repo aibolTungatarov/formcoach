@@ -194,16 +194,24 @@ private struct WorkoutPicture: View {
 private struct WorkoutHUD: View {
     let session: LiveWorkoutSession
     let finish: () -> Void
+    @AppStorage(AppStorageKeys.voiceCues) private var isVoiceOn = true
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 16) {
             topBar
             if let notice = cameraNotice {
                 banner(notice, systemImage: "video.slash.fill", tint: .gray)
+            } else if session.cameraState?.isThrottled == true, session.currentIssue == nil {
+                banner(
+                    String(localized: "iPhone нагрелся, техника проверяется реже"),
+                    systemImage: "thermometer.high", tint: .gray
+                )
             } else if let issue = session.currentIssue {
                 banner(issue.cue, systemImage: issue.symbolName, tint: issue.tint)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
             Spacer()
             if verticalSizeClass == .compact {
@@ -218,16 +226,26 @@ private struct WorkoutHUD: View {
         }
         .padding()
         .animation(.snappy, value: session.currentIssue)
+        // Text above this size would cover the camera picture.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .onChange(of: session.currentIssue) { _, issue in
+            // With voice cues on, the coach already says it.
+            guard let issue, !isVoiceOn else { return }
+            AccessibilityNotification.Announcement(issue.cue).post()
+        }
     }
 
     private var topBar: some View {
         HStack {
-            Label(session.exercise.cameraHint, systemImage: "camera.viewfinder")
-                .font(.caption)
-                .lineLimit(2)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .glassEffect()
+            // Large text would not fit beside the timer, and the start guide has already shown it.
+            if !typeSize.isAccessibilitySize {
+                Label(session.exercise.cameraHint, systemImage: "camera.viewfinder")
+                    .font(.caption)
+                    .lineLimit(2)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .glassEffect()
+            }
             Spacer()
             if session.isDemo {
                 Text("Демо")
@@ -266,7 +284,7 @@ private struct WorkoutHUD: View {
                 .font(.system(size: size, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
-                .animation(.snappy, value: session.repCount)
+                .animation(reduceMotion ? nil : .snappy, value: session.repCount)
             Text(session.isPaused ? "пауза" : "\(CountText.repsNoun(session.repCount)) · подход \(session.setNumber)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -275,30 +293,42 @@ private struct WorkoutHUD: View {
         .padding(.horizontal, 32)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .accessibilityElement(children: .combine)
+        // VoiceOver asks for the value again by itself while it keeps changing.
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     private var controls: some View {
-        HStack(spacing: 16) {
-            Button {
-                session.togglePause()
-            } label: {
-                Label(
-                    session.isPaused ? "Продолжить" : "Пауза",
-                    systemImage: session.isPaused ? "play.fill" : "pause.fill"
-                )
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glass)
-
-            Button(action: finish) {
-                Label("Завершить", systemImage: "flag.checkered")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glassProminent)
+        // Side by side if the labels fit on one line, otherwise one below the other.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { controlButtons }
+            VStack(spacing: 12) { controlButtons }
         }
         .controlSize(.large)
         .font(.headline)
         .disabled(session.phase != .running)
+    }
+
+    @ViewBuilder
+    private var controlButtons: some View {
+        Button {
+            session.togglePause()
+        } label: {
+            Label(
+                session.isPaused ? "Продолжить" : "Пауза",
+                systemImage: session.isPaused ? "play.fill" : "pause.fill"
+            )
+            .lineLimit(1)
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glass)
+
+        Button(action: finish) {
+            Label("Завершить", systemImage: "flag.checkered")
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
     }
 }
 
