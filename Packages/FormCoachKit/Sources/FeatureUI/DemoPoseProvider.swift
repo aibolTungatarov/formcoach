@@ -10,6 +10,8 @@ actor DemoPoseProvider: PoseProvider {
     /// The poses are laid out as if filmed by an iPhone in portrait.
     static let aspectRatio = 9.0 / 16
     static let repDuration: TimeInterval = 2.6
+    /// The athlete first holds the start pose, long enough for the countdown before a set.
+    static let startPoseDuration: TimeInterval = 4.5
     private static let framesPerSecond = 30
 
     nonisolated let exercise: Exercise
@@ -41,7 +43,9 @@ actor DemoPoseProvider: PoseProvider {
                 let time = Double(index) / Double(Self.framesPerSecond)
                 // Throws only on cancellation, which ends the loop.
                 try? await clock.sleep(until: startedAt + .seconds(time))
-                continuation.yield(Self.frame(for: exercise, at: time))
+                var frame = Self.frame(for: exercise, at: max(0, time - Self.startPoseDuration))
+                frame.timestamp = time
+                continuation.yield(frame)
                 index += 1
             }
         }
