@@ -25,8 +25,8 @@ struct CoachSourceLabel: View {
 
     private var title: String {
         switch source {
-        case .cloud: "Ответ ИИ"
-        case .template: "Встроенные подсказки"
+        case .cloud: String(localized: "Ответ ИИ")
+        case .template: String(localized: "Встроенные подсказки")
         }
     }
 

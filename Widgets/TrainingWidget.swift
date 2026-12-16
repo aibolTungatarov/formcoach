@@ -90,7 +90,7 @@ struct TrainingWidgetView: View {
                 Image(systemName: "flame.fill").foregroundStyle(stats.weekStreak > 0 ? .orange : .secondary)
             }
             .font(.title3)
-            Text("\(RussianPlural.form(stats.weekStreak, one: "неделя", few: "недели", many: "недель")) подряд")
+            Text(CountText.weeksInARowNoun(stats.weekStreak))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -100,7 +100,7 @@ struct TrainingWidgetView: View {
 
     private func week(_ stats: TrainingStats) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(stats.repsThisWeek) \(RussianPlural.reps(stats.repsThisWeek))")
+            Text(CountText.reps(stats.repsThisWeek))
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -134,9 +134,9 @@ struct TrainingWidgetView: View {
 
     private func rectangular(_ stats: TrainingStats) -> some View {
         VStack(alignment: .leading) {
-            Label("\(stats.weekStreak) \(RussianPlural.form(stats.weekStreak, one: "неделя", few: "недели", many: "недель")) подряд", systemImage: "flame.fill")
+            Label("\(stats.weekStreak) \(CountText.weeksInARowNoun(stats.weekStreak))", systemImage: "flame.fill")
                 .font(.headline)
-            Text("\(stats.repsThisWeek) \(RussianPlural.reps(stats.repsThisWeek)) за неделю")
+            Text("\(CountText.reps(stats.repsThisWeek)) за неделю")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -8,6 +8,7 @@ struct StartGuideView: View {
     let exercise: Exercise
     let setNumber: Int
     let startNow: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 16) {
@@ -55,7 +56,9 @@ struct StartGuideView: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
         }
-        .animation(.snappy, value: state)
+        .animation(reduceMotion ? nil : .snappy, value: state)
+        // Text above this size would cover the camera picture.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func visibilityIndicator(visible: Int, required: Int) -> some View {
@@ -78,7 +81,7 @@ struct StartGuideView: View {
         switch state {
         case .notInFrame: FormIssue.bodyNotVisible.cue
         case .notInStartPose: exercise.startPoseHint
-        case .countdown, .started: "Приготовься"
+        case .countdown, .started: String(localized: "Приготовься")
         }
     }
 

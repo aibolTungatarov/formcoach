@@ -9,9 +9,9 @@ public enum TrainingGoal: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .technique: "Техника"
-        case .strength: "Сила"
-        case .fitness: "Форма"
+        case .technique: String(localized: "Техника")
+        case .strength: String(localized: "Сила")
+        case .fitness: String(localized: "Форма")
         }
     }
 }
@@ -24,9 +24,9 @@ public enum TrainingLevel: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .beginner: "Новичок"
-        case .intermediate: "Средний"
-        case .advanced: "Опытный"
+        case .beginner: String(localized: "Новичок")
+        case .intermediate: String(localized: "Средний")
+        case .advanced: String(localized: "Опытный")
         }
     }
 }
@@ -92,18 +92,5 @@ public struct WeeklyStat: Identifiable, Hashable, Sendable {
         self.weekStart = weekStart
         self.reps = reps
         self.score = score
-    }
-}
-
-/// A message in the coach chat.
-public struct ChatMessage: Identifiable, Sendable {
-    public let id: Int
-    public let isFromUser: Bool
-    public let text: String
-
-    public init(id: Int, isFromUser: Bool, text: String) {
-        self.id = id
-        self.isFromUser = isFromUser
-        self.text = text
     }
 }

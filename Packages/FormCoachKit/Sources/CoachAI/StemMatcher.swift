@@ -1,6 +1,6 @@
 import Foundation
 
-/// Finds Russian words by their stems, so that one stem covers all grammatical forms.
+/// Finds words by their stems, so that one stem covers all grammatical forms.
 struct StemMatcher: Sendable {
     let words: [String]
 

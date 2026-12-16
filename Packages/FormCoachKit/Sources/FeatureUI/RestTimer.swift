@@ -47,7 +47,7 @@ struct RestBar: View {
                         Text(isOver ? "Отдых окончен" : "Отдых")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text(isOver ? "Пора на подход \(nextSet)" : Self.format(timer.secondsLeft(at: context.date)))
+                        Text(isOver ? String(localized: "Пора на подход \(nextSet)") : Self.format(timer.secondsLeft(at: context.date)))
                             .font(.title2.bold().monospacedDigit())
                     }
                     .accessibilityElement(children: .combine)
@@ -67,6 +67,8 @@ struct RestBar: View {
                 .controlSize(.large)
             }
         }
+        // The bar lies over the report; larger text would leave no room to read it.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding()
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
         .padding(.horizontal)

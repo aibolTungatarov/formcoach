@@ -175,12 +175,14 @@ extension AsyncSequence where Element == UInt8 {
 
 // MARK: - Bodies (the contract is in server/src/schemas.ts)
 
+/// Every body says which language to answer in; a server that doesn't know the field ignores it.
 private struct ReviewBody: Encodable {
     struct Issue: Encodable {
         var title: String
         var count: Int
     }
 
+    var language = AppLanguage.current
     var exercise: String
     var reps: Int
     var score: Int
@@ -210,6 +212,7 @@ private struct PlanBody: Encodable {
         var reps: Range
     }
 
+    var language = AppLanguage.current
     var profile: CoachProfile
     var history: String
     var limits: Limits
@@ -228,6 +231,7 @@ private struct ChatBody: Encodable {
         var content: String
     }
 
+    var language = AppLanguage.current
     var profile: CoachProfile
     var history: String
     var messages: [Message]

@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach использует камеру, чтобы видеть твою позу и проверять технику. Видео не покидает iPhone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach uses the camera to see your pose and check your technique. Video never leaves your iPhone."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach читает вес, чтобы точнее оценивать калории."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach reads your weight to estimate calories more accurately."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach сохраняет тренировки в приложение «Здоровье»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach saves your workouts to Health."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

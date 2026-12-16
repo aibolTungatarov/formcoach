@@ -8,6 +8,7 @@ import WorkoutLink
 @Observable
 final class WatchWorkoutModel: NSObject {
     private(set) var feed = WatchFeed()
+    private(set) var isPhoneReachable = false
     let heartRate = HeartRateMonitor()
 
     /// Call once, at launch.
@@ -19,6 +20,16 @@ final class WatchWorkoutModel: NSObject {
     /// The system expects a workout session soon after such a launch; the state follows.
     func workoutWasLaunchedFromPhone() {
         heartRate.start()
+    }
+
+    /// A button press. Without the phone nearby it is dropped, and the buttons are disabled.
+    func send(_ command: WatchCommand) {
+        guard WCSession.default.isReachable else { return }
+        WCSession.default.sendMessage(command.dictionary, replyHandler: nil) { _ in }
+    }
+
+    private func updateReachability() {
+        isPhoneReachable = WCSession.default.isReachable
     }
 
     private func receive(_ message: WatchMessage?) {
@@ -33,7 +44,14 @@ extension WatchWorkoutModel: WCSessionDelegate {
     ) {
         // What was sent while the app was closed.
         let message = WatchMessage(dictionary: session.receivedApplicationContext)
-        Task { @MainActor in receive(message) }
+        Task { @MainActor in
+            updateReachability()
+            receive(message)
+        }
+    }
+
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        Task { @MainActor in updateReachability() }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {

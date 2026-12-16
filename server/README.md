@@ -14,6 +14,8 @@ Cloudflare Worker между приложением FormCoach и Anthropic API. 
 | `/v1/plan` | `profile`, `history`, `limits` | `days[{focus, exercises[{exercise,sets,reps}]}]` |
 | `/v1/chat` | `profile`, `history`, `messages[]` | поток SSE: `delta {"text"}` …, затем `done {}` или `error {"code"}` |
 
+Все три запроса принимают необязательное поле `language` (`ru` по умолчанию или `en`): на этом языке ответит модель.
+
 Ошибка — это `{"error":{"code":"…"}}`; коды перечислены в [`src/errors.ts`](src/errors.ts).
 
 Разбор и план используют структурированный вывод (JSON Schema), и сервер ещё раз проверяет ответ. Если модель отклонила запрос, API может сам повторить его на запасной модели (`fallbacks: "default"`).

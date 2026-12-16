@@ -1,4 +1,5 @@
 import AVFoundation
+import FormEngine
 
 protocol CueSpeaking: Sendable {
     /// Speaks a short phrase. An urgent one replaces what is being said; any other is skipped
@@ -7,7 +8,7 @@ protocol CueSpeaking: Sendable {
     func stop()
 }
 
-/// Speaks Russian cues and lowers other audio, such as music, while doing it.
+/// Speaks cues in the language of the app and lowers other audio, such as music, while doing it.
 ///
 /// Activating the audio session can block for a noticeable time, so everything runs on a queue
 /// of its own instead of the main thread.
@@ -41,14 +42,18 @@ final class SpeechCueSpeaker: NSObject, CueSpeaking, AVSpeechSynthesizerDelegate
         }
     }
 
-    /// `false` if the device has no Russian voice; then nothing is spoken.
+    /// `false` if the device has no voice for the app's language; then nothing is spoken.
     static var isAvailable: Bool { voice != nil }
 
-    /// The best installed Russian voice.
-    private static let voice: AVSpeechSynthesisVoice? = AVSpeechSynthesisVoice.speechVoices()
-        .filter { $0.language == "ru-RU" }
-        .max { $0.quality.rawValue < $1.quality.rawValue }
-        ?? AVSpeechSynthesisVoice(language: "ru-RU")
+    /// The best downloaded voice, otherwise the system's default one. English also has novelty
+    /// voices, which are no good for a coach.
+    private static let voice: AVSpeechSynthesisVoice? = {
+        let language = AppLanguage.current.voiceLanguage
+        return AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language == language && $0.quality != .default && !$0.voiceTraits.contains(.isNoveltyVoice) }
+            .max { $0.quality.rawValue < $1.quality.rawValue }
+            ?? AVSpeechSynthesisVoice(language: language)
+    }()
 
     private func makeSynthesizer() -> AVSpeechSynthesizer {
         let synthesizer = AVSpeechSynthesizer()

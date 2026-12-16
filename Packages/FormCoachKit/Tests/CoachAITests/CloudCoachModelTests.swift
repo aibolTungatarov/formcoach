@@ -39,7 +39,7 @@ private func sse(_ parts: String...) -> Reply { Reply(chunks: parts.map { Data($
         #expect(request.method == "POST")
         #expect(request.token == "test-token")
         #expect(try request.json() == [
-            "exercise": "pushUp", "reps": 8, "score": 76,
+            "language": "ru", "exercise": "pushUp", "reps": 8, "score": 76,
             "issues": [["title": "Таз провисает", "count": 2], ["title": "Недостаточная глубина", "count": 1]],
         ] as NSDictionary)
     }
@@ -55,6 +55,7 @@ private func sse(_ parts: String...) -> Reply { Reply(chunks: parts.map { Data($
         let request = try #require(server.requests.first)
         #expect(request.url == "https://coach.test/v1/plan")
         #expect(try request.json() == [
+            "language": "ru",
             "profile": ["goal": "fitness", "level": "beginner"],
             "history": "Подходов нет",
             "limits": ["days": ["min": 2, "max": 3], "sets": ["min": 1, "max": 3], "reps": ["min": 5, "max": 12]],
@@ -68,6 +69,7 @@ private func sse(_ parts: String...) -> Reply { Reply(chunks: parts.map { Data($
         #expect(request.url == "https://coach.test/v1/chat")
         #expect(request.token == "test-token")
         #expect(try request.json() == [
+            "language": "ru",
             "profile": ["goal": "strength", "level": "advanced"],
             "history": "Приседания: 2 подхода",
             "messages": [

@@ -23,7 +23,11 @@ actor DemoPoseProvider: PoseProvider {
 
     init(exercise: Exercise) {
         self.exercise = exercise
-        let (stream, continuation) = AsyncStream.makeStream(of: PoseFrame.self, bufferingPolicy: .bufferingNewest(1))
+        // Unlike a camera, the demo must not lose frames: a stall on a busy Mac would otherwise swallow
+        // the start pose, and the set would never begin.
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: PoseFrame.self, bufferingPolicy: .bufferingNewest(5 * Self.framesPerSecond)
+        )
         self.frames = stream
         self.continuation = continuation
     }

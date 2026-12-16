@@ -21,7 +21,7 @@ export class Coach {
 
   review(set: ReviewRequest): Promise<z.infer<typeof Review>> {
     return this.structured(Review, {
-      system: reviewSystem,
+      system: reviewSystem(set.language),
       prompt: reviewPrompt(set),
       effort: "low",
       maxTokens: 4_000,
@@ -30,7 +30,7 @@ export class Coach {
 
   plan(request: PlanRequest): Promise<z.infer<typeof Plan>> {
     return this.structured(Plan, {
-      system: planSystem,
+      system: planSystem(request.language),
       prompt: planPrompt(request),
       effort: "medium",
       maxTokens: 8_000,
@@ -45,7 +45,7 @@ export class Coach {
           model: this.model,
           max_tokens: 4_000,
           system: [
-            { type: "text", text: chatSystem },
+            { type: "text", text: chatSystem(request.language) },
             { type: "text", text: chatContext(request) },
           ],
           messages: request.messages,

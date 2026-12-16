@@ -8,14 +8,19 @@ public enum WeeklyAnswer {
     public static func text(for stats: TrainingStats) -> String {
         guard stats.setsThisWeek > 0 else {
             return stats.weekStreak > 0
-                ? "На этой неделе тренировок ещё не было. Недель с тренировками подряд до неё: \(stats.weekStreak). Продолжай!"
-                : "На этой неделе тренировок ещё не было. Самое время начать!"
+                ? localized(ru: "На этой неделе тренировок ещё не было. Недель с тренировками подряд до неё: \(stats.weekStreak). Продолжай!", en: "No workouts yet this week. Weeks in a row before it: \(stats.weekStreak). Keep going!")
+                : localized(ru: "На этой неделе тренировок ещё не было. Самое время начать!", en: "No workouts yet this week. A good time to start!")
         }
         let sets = stats.setsThisWeek
         let reps = stats.repsThisWeek
-        let setsText = "\(sets) \(RussianPlural.form(sets, one: "подход", few: "подхода", many: "подходов"))"
-        var text = "На этой неделе: \(setsText), \(reps) \(RussianPlural.reps(reps)), \(time(stats.durationThisWeek)) активной работы."
-        if stats.weekStreak > 1 { text += " Ты тренируешься \(weeks(stats.weekStreak)) подряд." }
+        let facts = "\(CountText.sets(sets)), \(CountText.reps(reps)), \(time(stats.durationThisWeek))"
+        var text = localized(ru: "На этой неделе: \(facts) активной работы.", en: "This week: \(facts) of active work.")
+        if stats.weekStreak > 1 {
+            text += localized(
+                ru: " Ты тренируешься \(weeks(stats.weekStreak)) подряд.",
+                en: " You have trained \(stats.weekStreak) weeks in a row."
+            )
+        }
         return text
     }
 
@@ -32,7 +37,7 @@ public enum WeeklyAnswer {
 
     private static func time(_ seconds: TimeInterval) -> String {
         let minutes = Int((seconds / 60).rounded())
-        guard minutes > 0 else { return "меньше минуты" }
-        return "\(minutes) \(RussianPlural.form(minutes, one: "минута", few: "минуты", many: "минут"))"
+        guard minutes > 0 else { return localized(ru: "меньше минуты", en: "less than a minute") }
+        return CountText.minutes(minutes)
     }
 }

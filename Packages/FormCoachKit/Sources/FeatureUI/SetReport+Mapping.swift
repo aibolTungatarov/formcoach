@@ -16,7 +16,7 @@ extension RepResult {
 
 enum IssueTitle {
     /// Shown for issues saved by a newer app version.
-    static let unknown = "Другое замечание"
+    static var unknown: String { String(localized: "Другое замечание") }
 
     /// `nil` for setup hints, which are not technique errors.
     static func title(forRawValue raw: String) -> String? {

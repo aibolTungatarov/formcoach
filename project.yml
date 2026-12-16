@@ -14,6 +14,9 @@ settings:
     DEVELOPMENT_TEAM: ""
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+    # Lets scripts/check-localization.py see the strings used in the code.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 # Coach server address and token; empty unless Config/Coach.xcconfig exists.
 configFiles:
   Debug: Config/FormCoach.xcconfig
@@ -27,6 +30,7 @@ targets:
     platform: iOS
     sources:
       - App
+      - path: Localization
     dependencies:
       - package: FormCoachKit
         products: [FeatureUI, Ecosystem, FormEngine]
@@ -35,9 +39,11 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: FormCoach
+        CFBundleLocalizations: [ru, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         NSSupportsLiveActivities: true
         CoachBaseURL: $(COACH_BASE_URL)
         CoachAppToken: $(COACH_APP_TOKEN)
@@ -45,8 +51,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSCameraUsageDescription: "FormCoach использует камеру, чтобы видеть вашу позу и проверять технику. Видео не покидает устройство."
-        NSMicrophoneUsageDescription: "Микрофон нужен для голосовых команд во время тренировки."
+        NSCameraUsageDescription: "FormCoach использует камеру, чтобы видеть твою позу и проверять технику. Видео не покидает iPhone."
         NSHealthShareUsageDescription: "FormCoach читает вес, чтобы точнее оценивать калории."
         NSHealthUpdateUsageDescription: "FormCoach сохраняет тренировки в приложение «Здоровье»."
     settings:
@@ -61,6 +66,7 @@ targets:
     platform: iOS
     sources:
       - path: Widgets
+      - path: Localization/Localizable.xcstrings
     dependencies:
       - package: FormCoachKit
         products: [FormEngine, Persistence, WorkoutLink]
@@ -68,6 +74,7 @@ targets:
       path: Widgets/Info.plist
       properties:
         CFBundleDisplayName: FormCoach
+        CFBundleLocalizations: [ru, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -85,6 +92,7 @@ targets:
     platform: watchOS
     sources:
       - path: Watch
+      - path: Localization/Localizable.xcstrings
     dependencies:
       - package: FormCoachKit
         products: [FormEngine, WorkoutLink]
@@ -92,6 +100,7 @@ targets:
       path: Watch/Info.plist
       properties:
         CFBundleDisplayName: FormCoach
+        CFBundleLocalizations: [ru, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
@@ -104,13 +113,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach.watchkitapp
         SKIP_INSTALL: YES
         CODE_SIGN_ENTITLEMENTS: Watch/FormCoachWatch.entitlements
+  FormCoachUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: FormCoach
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   FormCoach:
     build:
       targets:
         FormCoach: all
     test:
-      gatherCoverageData: true
+      targets: [FormCoachUITests]
   FormCoachWatch:
     build:
       targets:

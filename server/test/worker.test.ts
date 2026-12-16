@@ -198,6 +198,38 @@ describe("review", () => {
   });
 });
 
+describe("language", () => {
+  it("answers in Russian unless the app asks for English", async () => {
+    for (const [language, expected] of [[undefined, "на русском языке"], ["ru", "на русском языке"], ["en", "in English only"]]) {
+      const { response } = call("/v1/review", { ...set, language }, (body) => {
+        expect(body.system).toContain(expected);
+        expect(body.system).toContain("медицинских советов");
+        return message(JSON.stringify(review));
+      });
+      expect((await response).status).toBe(200);
+    }
+  });
+
+  it("covers the plan and the chat", async () => {
+    const plans = call("/v1/plan", { ...planBody, language: "en" }, (body) => {
+      expect(body.system).toContain("in English only");
+      return message(JSON.stringify(plan));
+    });
+    expect((await plans.response).status).toBe(200);
+    const chat = call("/v1/chat", { ...chatBody, language: "en" }, (body) => {
+      expect(body.system[0].text).toContain("in English only");
+      return sse(answer(["Yes"]));
+    });
+    expect(await (await chat.response).text()).toContain("Yes");
+  });
+
+  it("rejects other languages", async () => {
+    const { response, network } = call("/v1/review", { ...set, language: "xx" }, () => message(""));
+    expect((await response).status).toBe(400);
+    expect(network).not.toHaveBeenCalled();
+  });
+});
+
 describe("plan", () => {
   it("sends the profile, the limits and the history", async () => {
     const { response } = call("/v1/plan", planBody, (body) => {

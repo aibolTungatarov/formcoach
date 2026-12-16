@@ -52,6 +52,7 @@ struct ProgressContent: View {
     let summary: ProgressSummary
     let history: [WorkoutSetSnapshot]
     var isStoreTemporary = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if history.isEmpty {
@@ -65,7 +66,9 @@ struct ProgressContent: View {
             ScrollView {
                 VStack(spacing: 16) {
                     if isStoreTemporary { temporaryStoreNotice }
-                    HStack(spacing: 12) {
+                    let tiles = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                    tiles {
                         StatTile(title: "Повторений за 8 недель", value: "\(summary.totalReps)", symbol: "repeat")
                         StatTile(
                             title: "Средняя оценка недели",
@@ -136,6 +139,12 @@ struct ProgressContent: View {
             Label("Ошибок не замечено", systemImage: "checkmark.circle.fill")
                 .font(.subheadline)
                 .foregroundStyle(.green)
+        } else if typeSize.isAccessibilitySize {
+            // The labels sit on the bars, where large text would not fit.
+            ForEach(summary.topIssues) { issue in
+                Text(verbatim: "\(issue.title) · \(CountText.reps(issue.reps))")
+                    .font(.subheadline)
+            }
         } else {
             Chart(summary.topIssues) { issue in
                 BarMark(
@@ -146,7 +155,7 @@ struct ProgressContent: View {
                 .foregroundStyle(Color.orange.gradient)
                 .cornerRadius(4)
                 .annotation(position: .top, alignment: .leading, spacing: 4) {
-                    Text("\(issue.title) · \(issue.reps) повт.")
+                    Text(verbatim: "\(issue.title) · \(CountText.reps(issue.reps))")
                         .font(.caption)
                         .fixedSize()
                 }
@@ -161,6 +170,7 @@ struct ProgressContent: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Последние подходы")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             ForEach(history) { set in
                 if let report = SetReport(snapshot: set) {
                     NavigationLink(value: report) { SetHistoryRow(set: set) }
@@ -176,29 +186,28 @@ struct ProgressContent: View {
 
 private struct SetHistoryRow: View {
     let set: WorkoutSetSnapshot
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: set.exercise?.symbolName ?? "questionmark")
-                .foregroundStyle(.tint)
-                .frame(width: 40, height: 40)
-                .background(Color.accentColor.opacity(0.15), in: .rect(cornerRadius: 10))
+            // Very large text needs the whole width.
+            if !typeSize.isAccessibilitySize {
+                ExerciseIcon(symbolName: set.exercise?.symbolName ?? "questionmark", size: 40, textStyle: .subheadline)
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text(set.exercise?.displayName ?? "Неизвестное упражнение")
+                Text(set.exercise?.displayName ?? String(localized: "Неизвестное упражнение"))
                     .font(.subheadline.weight(.semibold))
-                Text("\(set.reps.count) повт. · \(set.date.formatted(.dateTime.day().month().hour().minute()))")
+                Text(verbatim: "\(CountText.reps(set.reps.count)) · \(set.date.formatted(.dateTime.day().month().hour().minute()))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Text("\(set.score)")
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(scoreColor(set.score))
-                .accessibilityLabel("Оценка \(set.score)")
+            ScoreBadge(score: set.score)
             if set.exercise != nil {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
         }
         .padding(12)
@@ -209,7 +218,7 @@ private struct SetHistoryRow: View {
 }
 
 private struct StatTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let symbol: String
 
@@ -225,17 +234,19 @@ private struct StatTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(.background.secondary, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
     }
 }
 
 private struct ChartCard<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -75,7 +75,7 @@ private struct RepsText: View {
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
-            Text(RussianPlural.reps(state.reps))
+            Text(CountText.repsNoun(state.reps))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -94,11 +94,11 @@ private struct StatusText: View {
 
     private var text: String {
         switch state.phase {
-        case .preparing: "Подход \(state.setNumber) · приготовься"
-        case .active: "Подход \(state.setNumber)"
-        case .paused: "Подход \(state.setNumber) · пауза"
-        case .resting: "Отдых после подхода \(state.setNumber)"
-        case .finished(let score): "Подход \(state.setNumber) · \(score) из 100"
+        case .preparing: String(localized: "Подход \(state.setNumber) · приготовься")
+        case .active: String(localized: "Подход \(state.setNumber)")
+        case .paused: String(localized: "Подход \(state.setNumber) · пауза")
+        case .resting: String(localized: "Отдых после подхода \(state.setNumber)")
+        case .finished(let score): String(localized: "Подход \(state.setNumber) · \(score) из 100")
         }
     }
 }
