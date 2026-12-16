@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Simulator used for both the app build and the package tests.
+  SIM_DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=latest
+
+jobs:
+  server:
+    name: Test coach server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check
+
+  build-and-test:
+    name: Build app & test FormCoachKit
+    # macOS 26 (Tahoe) runners ship Xcode 26 and the iOS 26 simulator runtime.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun simctl list devices available | grep -E "iPhone 1[67]" || true
+
+      - name: Install XcodeGen & xcbeautify
+        run: brew install xcodegen xcbeautify
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (iOS Simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project FormCoach.xcodeproj \
+            -scheme FormCoach \
+            -destination "$SIM_DESTINATION" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: Compile watch app
+        run: scripts/check-watch.sh
+
+      # `swift test` cannot be used: the package depends on iOS-only frameworks
+      # (SwiftData, Vision, AVFoundation), so tests run on the simulator.
+      - name: Test FormCoachKit (iOS Simulator)
+        working-directory: Packages/FormCoachKit
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -scheme FormCoachKit-Package \
+            -destination "$SIM_DESTINATION" \
+            -derivedDataPath ../../DerivedData-Package \
+            -resultBundlePath ../../TestResults/FormCoachKit.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FormCoachKit-xcresult
+          path: TestResults/FormCoachKit.xcresult
+          if-no-files-found: ignore

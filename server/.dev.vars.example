@@ -1,0 +1,4 @@
+# Copy to .dev.vars (gitignored) to run `npm run dev` against the real API.
+# `npm run dev:mock` needs neither this file nor a key.
+ANTHROPIC_API_KEY=
+APP_TOKEN=
