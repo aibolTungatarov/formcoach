@@ -17,6 +17,13 @@ final class WorkoutEcosystem {
     let health: HealthSync
     @ObservationIgnored let broadcaster: WorkoutBroadcaster
     @ObservationIgnored private let reloadWidgets: () -> Void
+    /// The last button pressed on the watch. Screens react to its change, so each press is new.
+    private(set) var watchPress: WatchPress?
+
+    struct WatchPress: Equatable {
+        let id = UUID()
+        let command: WatchCommand
+    }
 
     init(health: HealthSync, sinks: [any WorkoutStateSink] = [], reloadWidgets: @escaping () -> Void = {}) {
         self.health = health
@@ -28,11 +35,18 @@ final class WorkoutEcosystem {
         #if os(iOS)
         let health = HealthSync(store: SystemHealthStore())
         var sinks: [any WorkoutStateSink] = [LiveActivityController(host: SystemLiveActivityHost())]
-        if let watch = PhoneWatchLink(health: health) { sinks.append(watch) }
-        return WorkoutEcosystem(health: health, sinks: sinks) { WidgetCenter.shared.reloadAllTimelines() }
+        let watch = PhoneWatchLink(health: health)
+        if let watch { sinks.append(watch) }
+        let ecosystem = WorkoutEcosystem(health: health, sinks: sinks) { WidgetCenter.shared.reloadAllTimelines() }
+        watch?.onCommand = { [weak ecosystem] in ecosystem?.receive($0) }
+        return ecosystem
         #else
         WorkoutEcosystem(health: HealthSync(store: UnavailableHealthStore()))
         #endif
+    }
+
+    func receive(_ command: WatchCommand) {
+        watchPress = WatchPress(command: command)
     }
 
     /// Call after a set was saved. Does nothing for a report that isn't in the store.
@@ -44,6 +58,18 @@ final class WorkoutEcosystem {
 }
 
 extension LiveWorkoutSession {
+    /// Does what was asked on the watch, if it still makes sense: the set may have changed since.
+    /// - Parameter finish: ends and saves the set.
+    func perform(_ command: WatchCommand, finish: () -> Void) {
+        switch (command, phase) {
+        case (.start, .positioning): startCounting()
+        case (.pause, .running): pause()
+        case (.resume, .running): resume()
+        case (.finish, .running) where repCount > 0: finish()
+        default: break
+        }
+    }
+
     /// What to show outside the app; `nil` when there is no set to show.
     /// - Parameters:
     ///   - score: the score of the finished set, once there is one.
@@ -67,19 +93,26 @@ extension LiveWorkoutSession {
 extension View {
     /// Mirrors the set on the Lock Screen and the watch; after it is saved, updates widgets and Health.
     /// While the report is open, `showsRestOutsideApp` takes over.
-    func showsWorkoutOutsideApp(session: LiveWorkoutSession, report: SetReport?) -> some View {
-        modifier(WorkoutOutsideApp(session: session, report: report))
+    /// Buttons on the watch control the set too.
+    func showsWorkoutOutsideApp(
+        session: LiveWorkoutSession, report: SetReport?, finish: @escaping () -> Void
+    ) -> some View {
+        modifier(WorkoutOutsideApp(session: session, report: report, finish: finish))
     }
 
     /// For the rest bar: shows the rest on the Lock Screen and the watch, then the result of the set.
-    func showsRestOutsideApp(session: LiveWorkoutSession, score: Int, rest: RestTimer) -> some View {
-        modifier(RestOutsideApp(session: session, score: score, rest: rest))
+    /// - Parameter onNext: starts the next set; the watch has a button for it.
+    func showsRestOutsideApp(
+        session: LiveWorkoutSession, score: Int, rest: RestTimer, onNext: @escaping () -> Void
+    ) -> some View {
+        modifier(RestOutsideApp(session: session, score: score, rest: rest, onNext: onNext))
     }
 }
 
 private struct WorkoutOutsideApp: ViewModifier {
     let session: LiveWorkoutSession
     let report: SetReport?
+    let finish: () -> Void
     @Environment(WorkoutEcosystem.self) private var ecosystem: WorkoutEcosystem?
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -106,6 +139,11 @@ private struct WorkoutOutsideApp: ViewModifier {
                 guard report == nil else { return }
                 ecosystem?.broadcaster.send(session.liveState(isInBackground: trigger.isInBackground))
             }
+            .onChange(of: ecosystem?.watchPress) { _, press in
+                // In the background the camera is off, so there is nothing to control.
+                guard let press, report == nil, scenePhase == .active else { return }
+                session.perform(press.command, finish: finish)
+            }
             .onChange(of: report) {
                 guard let report else { return }
                 Task { await ecosystem?.setWasSaved(report.id, in: modelContext) }
@@ -123,10 +161,17 @@ private struct RestOutsideApp: ViewModifier {
     let session: LiveWorkoutSession
     let score: Int
     let rest: RestTimer
+    let onNext: () -> Void
     @Environment(WorkoutEcosystem.self) private var ecosystem: WorkoutEcosystem?
+    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
-        content.task(id: rest.endsAt) {
+        content
+        .onChange(of: ecosystem?.watchPress) { _, press in
+            guard press?.command == .start, scenePhase == .active else { return }
+            onNext()
+        }
+        .task(id: rest.endsAt) {
             let left = rest.endsAt.timeIntervalSinceNow
             if left > 0 {
                 ecosystem?.broadcaster.send(session.liveState(score: score, restEnd: rest.endsAt))

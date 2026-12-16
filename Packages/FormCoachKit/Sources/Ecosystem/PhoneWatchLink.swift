@@ -9,6 +9,8 @@ public final class PhoneWatchLink: NSObject, WorkoutStateSink {
     private let session: WCSession
     private let health: HealthSync
     private var latest: WatchMessage?
+    /// Called when the user presses a button on the watch.
+    public var onCommand: ((WatchCommand) -> Void)?
 
     /// `nil` on devices that can't have a watch.
     public init?(health: HealthSync) {
@@ -48,6 +50,11 @@ extension PhoneWatchLink: WCSessionDelegate {
         _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: (any Error)?
     ) {
         Task { @MainActor in deliver() }
+    }
+
+    public nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        guard let command = WatchCommand(dictionary: message) else { return }
+        Task { @MainActor in onCommand?(command) }
     }
 
     public nonisolated func sessionReachabilityDidChange(_ session: WCSession) {

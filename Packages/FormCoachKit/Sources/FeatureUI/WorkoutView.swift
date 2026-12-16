@@ -89,7 +89,7 @@ public struct WorkoutView: View {
                         // Returning to this screen starts the set.
                         onNext: { self.report = nil }
                     )
-                    .showsRestOutsideApp(session: session, score: report.score, rest: rest)
+                    .showsRestOutsideApp(session: session, score: report.score, rest: rest) { self.report = nil }
                     .onAppear { setScreenAlwaysOn(true) }
                     // After a return to the workout, the workout itself keeps the screen on.
                     .onDisappear { if self.report != nil { setScreenAlwaysOn(false) } }
@@ -111,7 +111,7 @@ public struct WorkoutView: View {
         } message: { _ in
             Text("Проверь, есть ли на iPhone свободное место.")
         }
-        .showsWorkoutOutsideApp(session: session, report: report)
+        .showsWorkoutOutsideApp(session: session, report: report, finish: finish)
         // Coming back from the report starts a new set.
         .onAppear {
             feedback.follow(session)

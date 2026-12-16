@@ -57,6 +57,41 @@ import WorkoutLink
         #expect(live(score: 87, restEnd: restEnd)?.phase == .resting(until: restEnd))
     }
 
+    @Test func watchButtonsControlTheSet() async throws {
+        let session = LiveWorkoutSession(
+            exercise: .squat, makeProvider: { _ in DemoPoseProvider(exercise: .squat) }, waitsForStartPose: true
+        )
+        var finished = 0
+        func press(_ command: WatchCommand) { session.perform(command) { finished += 1 } }
+        // Too early: nothing is open yet.
+        press(.start)
+        #expect(session.phase == .idle)
+        session.start()
+        while session.phase != .positioning { try await Task.sleep(for: .milliseconds(2)) }
+        press(.pause)
+        #expect(!session.isPaused)
+        press(.start)
+        #expect(session.phase == .running)
+        press(.pause)
+        press(.pause)
+        #expect(session.isPaused)
+        press(.resume)
+        #expect(!session.isPaused)
+        // A set without reps has no result.
+        press(.finish)
+        #expect(finished == 0)
+        session.stop()
+    }
+
+    @Test func eachPressOnTheWatchIsNew() {
+        let ecosystem = WorkoutEcosystem(health: HealthSync(store: UnavailableHealthStore()))
+        ecosystem.receive(.pause)
+        let first = ecosystem.watchPress
+        ecosystem.receive(.pause)
+        #expect(ecosystem.watchPress != first)
+        #expect(ecosystem.watchPress?.command == .pause)
+    }
+
     @Test func widgetsReloadOnlyForSavedSets() async throws {
         let container = try PersistenceController.makeContainer(inMemory: true)
         var reloads = 0

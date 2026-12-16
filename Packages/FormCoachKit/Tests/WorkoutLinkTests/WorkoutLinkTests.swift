@@ -76,3 +76,25 @@ private func state(
         #expect(!feed.needsHeartRate)
     }
 }
+
+@Suite struct WatchCommandTests {
+    @Test(arguments: WatchCommand.allCases)
+    func commandSurvivesTheTrip(command: WatchCommand) {
+        #expect(WatchCommand(dictionary: command.dictionary) == command)
+        // The two kinds of messages are never taken for each other.
+        #expect(WatchMessage(dictionary: command.dictionary) == nil)
+    }
+
+    @Test func foreignMessageIsNotACommand() {
+        #expect(WatchCommand(dictionary: ["command": "selfDestruct"]) == nil)
+        #expect(WatchCommand(dictionary: WatchMessage(state: state(), sentAt: now).dictionary) == nil)
+    }
+
+    @Test func buttonsFollowTheSet() {
+        #expect(state(phase: .preparing).commands == [.start])
+        #expect(state().commands == [.pause, .finish])
+        #expect(state(phase: .paused).commands == [.resume, .finish])
+        #expect(state(reps: 0).commands == [.pause])
+        #expect(state(phase: .resting(until: now + 60)).commands == [.start])
+    }
+}

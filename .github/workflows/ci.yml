@@ -95,10 +95,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
 
+      # Ad-hoc signed, so that the app has its App Group, as on a phone.
+      - name: Test main flow in Russian and English
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project FormCoach.xcodeproj \
+            -scheme FormCoach \
+            -destination "$SIM_DESTINATION" \
+            -derivedDataPath DerivedData \
+            -resultBundlePath TestResults/MainFlow.xcresult \
+            CODE_SIGN_IDENTITY=- \
+            | xcbeautify --renderer github-actions
+
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: FormCoachKit-xcresult
-          path: TestResults/FormCoachKit.xcresult
+          name: test-results
+          path: TestResults
           if-no-files-found: ignore

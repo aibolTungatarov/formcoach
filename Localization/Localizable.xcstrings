@@ -553,6 +553,16 @@
         }
       }
     },
+    "Начать подход" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Set"
+          }
+        }
+      }
+    },
     "Начать подход %lld" : {
       "localizations" : {
         "en" : {

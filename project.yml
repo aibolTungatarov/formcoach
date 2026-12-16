@@ -113,13 +113,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach.watchkitapp
         SKIP_INSTALL: YES
         CODE_SIGN_ENTITLEMENTS: Watch/FormCoachWatch.entitlements
+  FormCoachUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: FormCoach
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   FormCoach:
     build:
       targets:
         FormCoach: all
     test:
-      gatherCoverageData: true
+      targets: [FormCoachUITests]
   FormCoachWatch:
     build:
       targets:
