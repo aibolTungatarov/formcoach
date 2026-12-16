@@ -73,6 +73,7 @@ public struct WorkoutView: View {
         } message: { _ in
             Text("Проверь, есть ли на iPhone свободное место.")
         }
+        .showsWorkoutOutsideApp(session: session, report: report)
         // Coming back from the report starts a new set.
         .onAppear {
             session.start()

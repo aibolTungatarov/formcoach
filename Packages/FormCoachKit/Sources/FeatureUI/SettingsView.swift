@@ -45,6 +45,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Цель и уровень помогают тренеру подбирать подсказки и нагрузку.")
                 }
+                HealthSettingsSection()
             }
             .navigationTitle("Настройки")
             .inlineNavigationTitle()

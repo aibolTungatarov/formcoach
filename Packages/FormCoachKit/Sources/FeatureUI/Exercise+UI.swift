@@ -1,24 +1,6 @@
 import FormEngine
 
 public extension Exercise {
-    /// Russian name shown in the UI.
-    var displayName: String {
-        switch self {
-        case .squat: "Приседания"
-        case .pushUp: "Отжимания"
-        case .lunge: "Выпады"
-        }
-    }
-
-    /// SF Symbol for the exercise.
-    var symbolName: String {
-        switch self {
-        case .squat: "figure.strengthtraining.functional"
-        case .pushUp: "figure.core.training"
-        case .lunge: "figure.step.training"
-        }
-    }
-
     /// Where to put the phone so the pose detector sees the important joints.
     var cameraHint: String {
         switch self {

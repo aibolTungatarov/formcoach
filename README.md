@@ -12,12 +12,13 @@ FormCoach — iOS-приложение, которое через камеру i
 - **FormEngine** — собственный движок на чистом Swift: геометрия, фильтрация, подсчёт повторений, правила техники
 - **ИИ-тренер** — сервер на Cloudflare Workers (TypeScript) перед Anthropic API: структурированный вывод для разбора и плана, потоковый чат (SSE); без сети — встроенные подсказки
 - **SwiftData** — история тренировок, подходов и повторений
+- **HealthKit, ActivityKit, WidgetKit, App Intents, WatchConnectivity** — «Здоровье», Live Activity и Dynamic Island, виджеты, Siri и «Быстрые команды», приложение для Apple Watch
 - **XcodeGen** — проект генерируется из `project.yml`; **GitHub Actions** — CI на `macos-26`
 - Тесты — **Swift Testing**
 
 ## Модули
 
-Код приложения живёт в локальном Swift-пакете `Packages/FormCoachKit`; таргет `App/` — только точка входа.
+Код приложения живёт в локальном Swift-пакете `Packages/FormCoachKit`; таргет `App/` — только точка входа и App Intents. `Widgets/` — виджеты и Live Activity, `Watch/` — приложение для часов.
 
 ```mermaid
 graph TD
@@ -26,6 +27,13 @@ graph TD
     FeatureUI --> FormEngine
     FeatureUI --> CoachAI
     FeatureUI --> Persistence
+    FeatureUI --> Ecosystem
+    Ecosystem --> Persistence
+    Ecosystem --> WorkoutLink
+    Widgets[Widgets extension] --> Persistence
+    Widgets --> WorkoutLink
+    Watch[Watch app] --> WorkoutLink
+    WorkoutLink --> FormEngine
     PoseKit --> FormEngine
     CoachAI --> FormEngine
     Persistence --> FormEngine
@@ -41,6 +49,8 @@ graph TD
 | `PoseKit` | Камера/видео → Vision → `PoseFrame` (перевод координат, маппинг суставов). |
 | `CoachAI` | Разбор подхода, чат и план: клиент сервера ИИ-тренера и встроенные ответы на русском. |
 | `Persistence` | SwiftData-модели `WorkoutSession`, `ExerciseSet`, `RepRecord`. |
+| `WorkoutLink` | Состояние текущего подхода — общее для приложения, Live Activity и часов. |
+| `Ecosystem` | «Здоровье», Live Activity, связь с часами, ответ для Siri. |
 | `FeatureUI` | Экраны SwiftUI: выбор упражнения, тренировка, итоги, история. |
 
 Подробнее — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -68,6 +78,30 @@ cp Config/Coach.example.xcconfig Config/Coach.xcconfig
 ```bash
 cd Packages/FormCoachKit
 xcodebuild test -scheme FormCoachKit-Package -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+### Виджеты, «Здоровье» и Apple Watch
+
+Сборка без подписи работает, но без App Group виджеты не видят историю, а «Здоровье» недоступно. Для iPhone выберите команду в Xcode (Signing & Capabilities) для таргетов `FormCoach`, `FormCoachWidgets` и `FormCoachWatch`. Нужны возможности:
+
+| Таргет | App Groups (`group.dev.aibol.formcoach`) | HealthKit |
+|---|---|---|
+| `FormCoach` | ✓ | ✓ |
+| `FormCoachWidgets` | ✓ | |
+| `FormCoachWatch` | | ✓ |
+
+В симуляторе достаточно локальной подписи без аккаунта: добавьте к `xcodebuild` параметры `CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=`.
+
+Приложение для часов по умолчанию не встроено в приложение iPhone: без установленной платформы watchOS Xcode отказывается собирать такую схему. Установите watchOS в Xcode → Settings → Components и создайте проект так:
+
+```bash
+xcodegen generate --spec project-watch.yml
+```
+
+Проверить код часов без платформы:
+
+```bash
+scripts/check-watch.sh
 ```
 
 Тесты сервера:

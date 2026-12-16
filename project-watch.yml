@@ -1,0 +1,9 @@
+# The same project with the watch app embedded into the iPhone app. Needs the watchOS platform
+# (Xcode > Settings > Components):
+#   xcodegen generate --spec project-watch.yml
+include:
+  - project.yml
+targets:
+  FormCoach:
+    dependencies:
+      - target: FormCoachWatch

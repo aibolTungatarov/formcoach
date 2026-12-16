@@ -53,7 +53,7 @@ public final class WorkoutRecorder {
 
         // The wall clock may be moved back during a set.
         let endedAt = max(startedAt, endedAt)
-        let existing = try sessionToContinue()
+        let existing = try Self.sessionToContinue(at: startedAt, in: context)
         let previousEnd = existing?.endedAt
         let session = existing ?? WorkoutSession(startedAt: startedAt)
         if existing == nil { context.insert(session) }
@@ -102,7 +102,12 @@ public final class WorkoutRecorder {
         }
     }
 
-    private func sessionToContinue() throws -> WorkoutSession? {
+    /// 1-based number within its workout of a set that starts at `date`.
+    public static func upcomingSetNumber(at date: Date = .now, in context: ModelContext) throws -> Int {
+        (try sessionToContinue(at: date, in: context)?.sets.count ?? 0) + 1
+    }
+
+    private static func sessionToContinue(at startedAt: Date, in context: ModelContext) throws -> WorkoutSession? {
         var descriptor = FetchDescriptor<ExerciseSet>(
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
@@ -110,7 +115,7 @@ public final class WorkoutRecorder {
         guard let last = try context.fetch(descriptor).first, let session = last.session else { return nil }
         let lastEnd = last.endedAt ?? last.startedAt
         // A set dated before the latest one (the clock was moved back) gets its own session.
-        guard startedAt >= last.startedAt, startedAt.timeIntervalSince(lastEnd) < Self.sessionGap else {
+        guard startedAt >= last.startedAt, startedAt.timeIntervalSince(lastEnd) < sessionGap else {
             return nil
         }
         return session

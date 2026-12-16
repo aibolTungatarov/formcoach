@@ -86,13 +86,6 @@ public struct TemplateCoachService: CoachService {
 
     /// Russian plural form for `n`.
     static func plural(_ n: Int, one: String, few: String, many: String) -> String {
-        let n = abs(n)
-        let mod100 = n % 100, mod10 = n % 10
-        if (11...14).contains(mod100) { return many }
-        switch mod10 {
-        case 1: return one
-        case 2...4: return few
-        default: return many
-        }
+        RussianPlural.form(n, one: one, few: few, many: many)
     }
 }

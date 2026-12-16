@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: dev.aibol
   deploymentTarget:
     iOS: "26.0"
+    watchOS: "26.0"
   createIntermediateGroups: true
   # Also makes system-provided strings (alert buttons etc.) Russian.
   developmentLanguage: ru
@@ -28,7 +29,8 @@ targets:
       - App
     dependencies:
       - package: FormCoachKit
-        product: FeatureUI
+        products: [FeatureUI, Ecosystem, FormEngine]
+      - target: FormCoachWidgets
     info:
       path: App/Info.plist
       properties:
@@ -36,6 +38,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        NSSupportsLiveActivities: true
         CoachBaseURL: $(COACH_BASE_URL)
         CoachAppToken: $(COACH_APP_TOKEN)
         # Lets development builds talk to `wrangler dev` on the Mac.
@@ -44,13 +47,63 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSCameraUsageDescription: "FormCoach использует камеру, чтобы видеть вашу позу и проверять технику. Видео не покидает устройство."
         NSMicrophoneUsageDescription: "Микрофон нужен для голосовых команд во время тренировки."
-        NSHealthShareUsageDescription: "FormCoach читает пульс, чтобы показывать нагрузку."
+        NSHealthShareUsageDescription: "FormCoach читает вес, чтобы точнее оценивать калории."
         NSHealthUpdateUsageDescription: "FormCoach сохраняет тренировки в приложение «Здоровье»."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: App/FormCoach.entitlements
+  # Home Screen widgets and the Live Activity.
+  FormCoachWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+    dependencies:
+      - package: FormCoachKit
+        products: [FormEngine, Persistence, WorkoutLink]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: FormCoach
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        CODE_SIGN_ENTITLEMENTS: Widgets/FormCoachWidgets.entitlements
+  # Live rep count and heart rate on the wrist. Not embedded into the app here, because Xcode
+  # then refuses to build the app without the watchOS platform; see project-watch.yml.
+  FormCoachWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+    dependencies:
+      - package: FormCoachKit
+        products: [FormEngine, WorkoutLink]
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: FormCoach
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: dev.aibol.formcoach
+        WKBackgroundModes: [workout-processing]
+        NSHealthShareUsageDescription: "FormCoach читает пульс, чтобы показывать его во время подхода."
+        NSHealthUpdateUsageDescription: "Режим тренировки нужен, чтобы часы измеряли пульс. Саму тренировку сохраняет iPhone."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aibol.formcoach.watchkitapp
+        SKIP_INSTALL: YES
+        CODE_SIGN_ENTITLEMENTS: Watch/FormCoachWatch.entitlements
 schemes:
   FormCoach:
     build:
@@ -58,3 +111,7 @@ schemes:
         FormCoach: all
     test:
       gatherCoverageData: true
+  FormCoachWatch:
+    build:
+      targets:
+        FormCoachWatch: all

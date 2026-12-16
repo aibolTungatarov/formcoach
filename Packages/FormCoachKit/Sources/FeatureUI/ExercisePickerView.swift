@@ -3,10 +3,12 @@ import FormEngine
 
 /// List of supported exercises; tapping one opens the workout screen.
 public struct ExercisePickerView: View {
+    @State private var router = WorkoutRouter.shared
+
     public init() {}
 
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $router.path) {
             ScrollView {
                 VStack(spacing: 16) {
                     ForEach(Exercise.allCases) { exercise in
@@ -20,7 +22,9 @@ public struct ExercisePickerView: View {
             }
             .navigationTitle("Тренировка")
             .navigationDestination(for: Exercise.self) { exercise in
+                // Siri can replace one exercise with another; the new one needs its own session.
                 WorkoutView(exercise: exercise)
+                    .id(exercise)
             }
         }
     }

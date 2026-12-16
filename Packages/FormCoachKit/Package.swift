@@ -4,12 +4,14 @@ import PackageDescription
 let package = Package(
     name: "FormCoachKit",
     defaultLocalization: "ru",
-    platforms: [.iOS("26.0"), .macOS("26.0")],
+    platforms: [.iOS("26.0"), .macOS("26.0"), .watchOS("26.0")],
     products: [
         .library(name: "FormEngine", targets: ["FormEngine"]),
         .library(name: "PoseKit", targets: ["PoseKit"]),
         .library(name: "CoachAI", targets: ["CoachAI"]),
         .library(name: "Persistence", targets: ["Persistence"]),
+        .library(name: "WorkoutLink", targets: ["WorkoutLink"]),
+        .library(name: "Ecosystem", targets: ["Ecosystem"]),
         .library(name: "FeatureUI", targets: ["FeatureUI"]),
     ],
     targets: [
@@ -22,12 +24,18 @@ let package = Package(
         .target(name: "CoachAI", dependencies: ["FormEngine"]),
         // SwiftData models for workouts, sets and reps.
         .target(name: "Persistence", dependencies: ["FormEngine"]),
+        // State of the set in progress, shared by the app, its widget extension and the watch app.
+        .target(name: "WorkoutLink", dependencies: ["FormEngine"]),
+        // Health, Live Activity and Apple Watch, behind protocols.
+        .target(name: "Ecosystem", dependencies: ["FormEngine", "Persistence", "WorkoutLink"]),
         // SwiftUI screens.
-        .target(name: "FeatureUI", dependencies: ["FormEngine", "PoseKit", "CoachAI", "Persistence"]),
+        .target(name: "FeatureUI", dependencies: ["FormEngine", "PoseKit", "CoachAI", "Persistence", "WorkoutLink", "Ecosystem"]),
         .testTarget(name: "FormEngineTests", dependencies: ["FormEngine"]),
         .testTarget(name: "PoseKitTests", dependencies: ["PoseKit"]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "FormEngine"]),
-        .testTarget(name: "FeatureUITests", dependencies: ["FeatureUI", "CoachAI", "Persistence", "PoseKit", "FormEngine"]),
+        .testTarget(name: "WorkoutLinkTests", dependencies: ["WorkoutLink", "FormEngine"]),
+        .testTarget(name: "EcosystemTests", dependencies: ["Ecosystem", "WorkoutLink", "Persistence", "FormEngine"]),
+        .testTarget(name: "FeatureUITests", dependencies: ["FeatureUI", "Ecosystem", "WorkoutLink", "CoachAI", "Persistence", "PoseKit", "FormEngine"]),
         .testTarget(name: "CoachAITests", dependencies: ["CoachAI", "FormEngine"]),
     ]
 )
