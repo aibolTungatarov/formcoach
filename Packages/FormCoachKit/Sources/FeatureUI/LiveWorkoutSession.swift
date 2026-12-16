@@ -13,6 +13,8 @@ final class LiveWorkoutSession {
     enum Phase: Equatable {
         case idle
         case starting
+        /// The picture is live, but nothing is counted until the athlete is in position.
+        case positioning
         case running
         /// The set is over: `stop()` was called or the provider ran out of frames.
         /// The results stay available.
@@ -27,6 +29,10 @@ final class LiveWorkoutSession {
 
     private(set) var phase = Phase.idle
     private(set) var isPaused = false
+    /// What the athlete still has to do before the set starts. Meaningful while `positioning`.
+    private(set) var startState: SetStarter.State
+    /// Number of the current set, from 1. Sets without a counted rep don't take a number.
+    private(set) var setNumber = 1
     /// `true` while the poses come from the synthetic athlete instead of a camera.
     private(set) var isDemo = false
 
@@ -56,6 +62,12 @@ final class LiveWorkoutSession {
     /// state has been updated. Rep indices and times match `completedReps`.
     @ObservationIgnored var onEvents: (([FormEvent]) -> Void)?
 
+    // For `WorkoutFeedback`.
+    @ObservationIgnored var onStartEvents: (([SetStarter.Event]) -> Void)?
+    /// Called for every counted frame, also without events, with the set's time in seconds.
+    @ObservationIgnored var onCountedFrame: (([FormEvent], TimeInterval) -> Void)?
+    @ObservationIgnored var onPause: (() -> Void)?
+
     private static let issueDisplayTime: TimeInterval = 2
     /// A longer gap between frames means that capture was interrupted, not that it is slow.
     private static let maximumFrameGap: TimeInterval = 1
@@ -67,6 +79,8 @@ final class LiveWorkoutSession {
 
     @ObservationIgnored private var smoother = PoseSmoother()
     @ObservationIgnored private var analyzer: any ExerciseAnalyzer
+    @ObservationIgnored private var starter: SetStarter
+    private let waitsForStartPose: Bool
     /// Reps completed before the analyzer was last reset; it numbers its own reps from 1.
     @ObservationIgnored private var repIndexOffset = 0
     @ObservationIgnored private var lastTimestamp: TimeInterval?
@@ -77,29 +91,37 @@ final class LiveWorkoutSession {
         self.init(
             exercise: exercise,
             makeProvider: { CameraPoseProvider(position: $0) },
-            makeFallback: { DemoPoseProvider(exercise: exercise) }
+            makeFallback: { DemoPoseProvider(exercise: exercise) },
+            waitsForStartPose: true
         )
     }
 
     /// - Parameters:
     ///   - makeProvider: Creates the pose source for each set.
     ///   - makeFallback: Creates the source to use when the first one throws `cameraUnavailable`.
+    ///   - waitsForStartPose: Count only after the athlete has taken the start pose; otherwise
+    ///     from the first frame.
     init(
         exercise: Exercise,
         makeProvider: @escaping ProviderFactory,
-        makeFallback: (@MainActor () -> any PoseProvider)? = nil
+        makeFallback: (@MainActor () -> any PoseProvider)? = nil,
+        waitsForStartPose: Bool = false
     ) {
         self.exercise = exercise
         self.makeProvider = makeProvider
         self.makeFallback = makeFallback
         self.analyzer = exercise.makeAnalyzer()
+        self.waitsForStartPose = waitsForStartPose
+        starter = SetStarter(exercise: exercise)
+        startState = starter.state
     }
 
     // MARK: - Control
 
     /// Starts a new set from zero. Does nothing while one is running.
     func start() {
-        guard phase != .starting, phase != .running else { return }
+        guard !isActive else { return }
+        if !completedReps.isEmpty { setNumber += 1 }
         resetSet()
         phase = .starting
         // The previous provider must release the camera first.
@@ -113,7 +135,17 @@ final class LiveWorkoutSession {
     /// Ends the set and stops the provider. The results stay available.
     func stop() {
         runTask?.cancel()
-        if phase == .starting || phase == .running { phase = .stopped }
+        if isActive { phase = .stopped }
+    }
+
+    private var isActive: Bool { phase == .starting || phase == .positioning || phase == .running }
+
+    /// Starts counting without waiting for the start pose.
+    func startCounting() {
+        guard phase == .positioning else { return }
+        restartTracking()
+        phase = .running
+        startedAt = .now
     }
 
     func togglePause() {
@@ -125,6 +157,7 @@ final class LiveWorkoutSession {
         guard !isPaused else { return }
         isPaused = true
         restartTracking()
+        onPause?()
     }
 
     func resume() {
@@ -169,8 +202,8 @@ final class LiveWorkoutSession {
 
         var stateUpdates: Task<Void, Never>?
         if !Task.isCancelled {
-            phase = .running
-            startedAt = .now
+            phase = .positioning
+            if !waitsForStartPose { startCounting() }
             isDemo = usesFallback
             if let camera = provider as? CameraPoseProvider {
                 self.camera = camera
@@ -212,6 +245,8 @@ final class LiveWorkoutSession {
     private func restartTracking() {
         smoother.reset()
         analyzer.reset()
+        starter.reset()
+        startState = starter.state
         repIndexOffset = completedReps.count
         lastTimestamp = nil
         currentIssue = nil
@@ -232,6 +267,13 @@ final class LiveWorkoutSession {
 
         let smoothed = smoother.smooth(rawFrame)
         frame = smoothed
+        if phase == .positioning {
+            let events = starter.process(smoothed, aspectRatio: aspectRatio ?? 1)
+            if startState != starter.state { startState = starter.state }
+            if starter.state == .started { startCounting() }
+            if !events.isEmpty { onStartEvents?(events) }
+            return
+        }
         guard !isPaused else { return }
 
         if gap > 0, gap <= Self.maximumFrameGap { elapsed += gap }
@@ -239,6 +281,7 @@ final class LiveWorkoutSession {
         for case .repCompleted(let rep) in events { completedReps.append(rep) }
         updateCurrentIssue(with: events)
         if !events.isEmpty { onEvents?(events) }
+        onCountedFrame?(events, elapsed)
     }
 
     private func renumbered(_ event: FormEvent) -> FormEvent {

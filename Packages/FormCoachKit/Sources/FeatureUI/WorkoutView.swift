@@ -7,7 +7,10 @@ import SwiftData
 public struct WorkoutView: View {
     private let exercise: Exercise
     @State private var session: LiveWorkoutSession
+    @State private var feedback = WorkoutFeedback()
     @State private var report: SetReport?
+    @State private var rest = RestTimer(startedAt: .now, duration: 0)
+    @AppStorage(AppStorageKeys.voiceCues) private var isVoiceOn = true
     @State private var isEmptySetAlertPresented = false
     /// The finished set that could not be saved, while the user decides what to do with it.
     @State private var unsavedSet: FinishedSet?
@@ -38,6 +41,15 @@ public struct WorkoutView: View {
                 WorkoutPicture(session: session)
                     .ignoresSafeArea()
                 WorkoutHUD(session: session, finish: finish)
+            case .positioning:
+                WorkoutPicture(session: session)
+                    .ignoresSafeArea()
+                StartGuideView(
+                    state: session.startState,
+                    exercise: exercise,
+                    setNumber: session.setNumber,
+                    startNow: session.startCounting
+                )
             }
         }
         .environment(\.colorScheme, .dark)
@@ -46,6 +58,15 @@ public struct WorkoutView: View {
         .darkNavigationBar()
         .hiddenTabBar()
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(
+                    isVoiceOn ? "Выключить голос" : "Включить голос",
+                    systemImage: isVoiceOn ? "speaker.wave.2.fill" : "speaker.slash.fill"
+                ) {
+                    isVoiceOn.toggle()
+                    if !isVoiceOn { feedback.silence() }
+                }
+            }
             if session.cameraState != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Сменить камеру", systemImage: "arrow.triangle.2.circlepath.camera") {
@@ -56,6 +77,21 @@ public struct WorkoutView: View {
         }
         .navigationDestination(item: $report) { report in
             SetReportView(report: report)
+                .safeAreaInset(edge: .bottom) {
+                    RestBar(
+                        timer: $rest,
+                        nextSet: session.setNumber + 1,
+                        onOver: {
+                            feedback.restIsOver(nextSet: session.setNumber + 1)
+                            setScreenAlwaysOn(false)
+                        },
+                        // Returning to this screen starts the set.
+                        onNext: { self.report = nil }
+                    )
+                    .onAppear { setScreenAlwaysOn(true) }
+                    // After a return to the workout, the workout itself keeps the screen on.
+                    .onDisappear { if self.report != nil { setScreenAlwaysOn(false) } }
+                }
         }
         .alert("Нет засчитанных повторений", isPresented: $isEmptySetAlertPresented) {
             Button("Продолжить подход", role: .cancel) { session.resume() }
@@ -75,12 +111,17 @@ public struct WorkoutView: View {
         }
         // Coming back from the report starts a new set.
         .onAppear {
+            feedback.follow(session)
             session.start()
             setScreenAlwaysOn(true)
         }
         .onDisappear {
             session.stop()
-            setScreenAlwaysOn(false)
+            // The report counts down the rest, so the screen stays on there.
+            if report == nil {
+                feedback.silence()
+                setScreenAlwaysOn(false)
+            }
         }
         .onChange(of: scenePhase) {
             // The user may be returning from Settings.
@@ -96,6 +137,7 @@ public struct WorkoutView: View {
             return
         }
         session.stop()
+        rest = RestTimer(startedAt: .now, duration: FeedbackSettings(defaults: .standard).restDuration)
         save(FinishedSet(
             exercise: exercise,
             startedAt: session.startedAt ?? .now,
@@ -222,7 +264,7 @@ private struct WorkoutHUD: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .animation(.snappy, value: session.repCount)
-            Text(session.isPaused ? "пауза" : "повторений")
+            Text(session.isPaused ? "пауза" : "повторений · подход \(session.setNumber)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
