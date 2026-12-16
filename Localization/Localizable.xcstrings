@@ -223,12 +223,32 @@
         }
       }
     },
+    "Встань в кадр целиком, боком к камере" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get your whole body in view, side-on to the camera"
+          }
+        }
+      }
+    },
     "Встроенные подсказки" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Built-in tips"
+          }
+        }
+      }
+    },
+    "Выбери упражнение сам." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the exercise yourself."
           }
         }
       }
@@ -309,6 +329,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your data is still on the device. Check that there is free space and try again. You can also continue without history: new sets won't be kept after the app closes."
+          }
+        }
+      }
+    },
+    "Делай упражнение — я узнаю его" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do your exercise and I’ll recognize it"
           }
         }
       }
@@ -409,6 +439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The AI coach is not connected in this build, so answers come from built-in tips."
+          }
+        }
+      }
+    },
+    "Или выбери сам" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or choose it yourself"
           }
         }
       }
@@ -593,6 +633,16 @@
         }
       }
     },
+    "Начни двигаться — камера сама поймёт, что ты делаешь" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start moving and the camera will work out what you’re doing"
+          }
+        }
+      }
+    },
     "Начни подход в FormCoach на iPhone." : {
       "localizations" : {
         "en" : {
@@ -603,12 +653,32 @@
         }
       }
     },
+    "Не получилось распознать упражнение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t recognize the exercise"
+          }
+        }
+      }
+    },
     "Не сейчас" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Now"
+          }
+        }
+      }
+    },
+    "Не то, смотри ещё" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not that, look again"
           }
         }
       }
@@ -733,6 +803,16 @@
         }
       }
     },
+    "Определить упражнение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect Exercise"
+          }
+        }
+      }
+    },
     "Опытный" : {
       "localizations" : {
         "en" : {
@@ -839,6 +919,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open FormCoach and do your first set"
+          }
+        }
+      }
+    },
+    "Открою через %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening in %lld"
           }
         }
       }
@@ -1629,6 +1719,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fitness"
+          }
+        }
+      }
+    },
+    "Хватит двух-трёх повторений" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two or three reps are enough"
           }
         }
       }

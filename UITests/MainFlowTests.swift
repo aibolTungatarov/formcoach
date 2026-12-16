@@ -23,6 +23,17 @@ final class MainFlowTests: XCTestCase {
         ))
     }
 
+    /// The demo athlete moves, the model recognizes the exercise, and its workout opens by itself.
+    func testRecognizesTheExercise() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-hasCompletedOnboarding", "YES", "-voiceCues", "NO"]
+        app.launch()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Detect Exercise'")).firstMatch.tap()
+        XCTAssert(app.buttons["Not that, look again"].waitForExistence(timeout: 60))
+        capture(app, "en-7-recognized")
+        XCTAssert(app.navigationBars["Squats"].waitForExistence(timeout: 20))
+    }
+
     private struct Texts {
         var language, workout, squats, counted, finish, report, review, nextSet, progress, settings, done, coach, plan: String
     }

@@ -14,6 +14,8 @@ public final class WorkoutRouter {
     var tab = Tab.workout
     /// The exercise whose workout screen is open, if any.
     var path: [Exercise] = []
+    /// Whether the screen that recognizes the exercise is open.
+    var isDetectingExercise = false
     /// Reps already counted in the open set; they would be lost if the screen were replaced.
     @ObservationIgnored var hasUnsavedReps = false
 
@@ -23,6 +25,7 @@ public final class WorkoutRouter {
     /// shows that set. During onboarding the workout opens once it is finished.
     public func startWorkout(_ exercise: Exercise) {
         tab = .workout
+        isDetectingExercise = false
         guard !hasUnsavedReps, path != [exercise] else { return }
         path = [exercise]
     }
