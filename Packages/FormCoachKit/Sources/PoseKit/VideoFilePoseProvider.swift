@@ -116,19 +116,19 @@ public actor VideoFilePoseProvider: PoseProvider {
 
     private func read(_ source: Source) async {
         let clock = ContinuousClock()
-        let startedAt = clock.now
-        var firstTimestamp: TimeInterval?
+        // Playback begins with the first image: a slow decoder start must not make all images late.
+        var first: (timestamp: TimeInterval, shownAt: ContinuousClock.Instant)?
 
         while !Task.isCancelled, let sample = source.output.copyNextSampleBuffer() {
             guard let pixelBuffer = CMSampleBufferGetImageBuffer(sample) else { continue }
             let seconds = CMSampleBufferGetPresentationTimeStamp(sample).seconds
             guard seconds.isFinite else { continue }
-            let origin = firstTimestamp ?? seconds
-            firstTimestamp = origin
-            let timestamp = seconds - origin
+            let origin = first ?? (seconds, clock.now)
+            first = origin
+            let timestamp = seconds - origin.timestamp
 
             if realTime {
-                let due = startedAt + .seconds(timestamp)
+                let due = origin.shownAt + .seconds(timestamp)
                 if clock.now - due > Self.maximumLag { continue }
                 // Throws only on cancellation, which the check below handles.
                 try? await clock.sleep(until: due)
