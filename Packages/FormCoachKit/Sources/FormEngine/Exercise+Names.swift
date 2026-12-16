@@ -1,10 +1,10 @@
 public extension Exercise {
-    /// Russian name shown in the app, its widgets and on the watch.
+    /// Name shown in the app, its widgets and on the watch.
     var displayName: String {
         switch self {
-        case .squat: "Приседания"
-        case .pushUp: "Отжимания"
-        case .lunge: "Выпады"
+        case .squat: localized(ru: "Приседания", en: "Squats")
+        case .pushUp: localized(ru: "Отжимания", en: "Push-ups")
+        case .lunge: localized(ru: "Выпады", en: "Lunges")
         }
     }
 
@@ -28,9 +28,5 @@ public enum RussianPlural {
         case (2...4, _): return few
         default: return many
         }
-    }
-
-    public static func reps(_ n: Int) -> String {
-        form(n, one: "повторение", few: "повторения", many: "повторений")
     }
 }

@@ -119,14 +119,4 @@ public enum DemoData {
             }
         }
     }
-
-    // MARK: - Chat
-
-    public static let chatMessages: [ChatMessage] = [
-        ChatMessage(id: 1, isFromUser: false, text: "Привет! Я твой ИИ-тренер. После каждого подхода я разберу технику и подскажу, что улучшить."),
-        ChatMessage(id: 2, isFromUser: true, text: "Почему у меня колени уходят внутрь в приседе?"),
-        ChatMessage(id: 3, isFromUser: false, text: "Чаще всего это слабые ягодичные мышцы или слишком узкая постановка стоп. Попробуй поставить стопы чуть шире плеч и думать о том, чтобы «раздвигать пол» стопами."),
-        ChatMessage(id: 4, isFromUser: true, text: "Сколько подходов делать?"),
-        ChatMessage(id: 5, isFromUser: false, text: "Для начала 3 подхода по 8–10 повторений с идеальной техникой. Когда оценка стабильно выше 85 — добавим нагрузку."),
-    ]
 }

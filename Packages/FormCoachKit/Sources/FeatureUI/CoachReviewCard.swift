@@ -55,7 +55,7 @@ public struct CoachReviewCard: View {
     }
 
     private var isAI: Bool { review?.source == .cloud }
-    private var title: String { isAI ? "Разбор от ИИ-тренера" : "Разбор подхода" }
+    private var title: String { isAI ? String(localized: "Разбор от ИИ-тренера") : String(localized: "Разбор подхода") }
 
     private func content(_ review: SetReview) -> some View {
         VStack(alignment: .leading, spacing: 10) {

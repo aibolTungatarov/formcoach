@@ -146,7 +146,7 @@ struct ProgressContent: View {
                 .foregroundStyle(Color.orange.gradient)
                 .cornerRadius(4)
                 .annotation(position: .top, alignment: .leading, spacing: 4) {
-                    Text("\(issue.title) · \(issue.reps) повт.")
+                    Text(verbatim: "\(issue.title) · \(CountText.reps(issue.reps))")
                         .font(.caption)
                         .fixedSize()
                 }
@@ -184,9 +184,9 @@ private struct SetHistoryRow: View {
                 .frame(width: 40, height: 40)
                 .background(Color.accentColor.opacity(0.15), in: .rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
-                Text(set.exercise?.displayName ?? "Неизвестное упражнение")
+                Text(set.exercise?.displayName ?? String(localized: "Неизвестное упражнение"))
                     .font(.subheadline.weight(.semibold))
-                Text("\(set.reps.count) повт. · \(set.date.formatted(.dateTime.day().month().hour().minute()))")
+                Text(verbatim: "\(CountText.reps(set.reps.count)) · \(set.date.formatted(.dateTime.day().month().hour().minute()))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -209,7 +209,7 @@ private struct SetHistoryRow: View {
 }
 
 private struct StatTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let symbol: String
 
@@ -229,7 +229,7 @@ private struct StatTile: View {
 }
 
 private struct ChartCard<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
 
     var body: some View {

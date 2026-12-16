@@ -77,8 +77,8 @@ public struct OnboardingView: View {
 
 private struct OnboardingStep: View {
     let symbol: String
-    let title: String
-    let text: String
+    let title: LocalizedStringKey
+    let text: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 24) {

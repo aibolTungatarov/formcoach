@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    "Начни ${exercise} в ${applicationName}" : {
+      "localizations" : {
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Начни ${exercise} в ${applicationName}",
+              "Начать ${exercise} в ${applicationName}",
+              "Начни тренировку в ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start ${exercise} in ${applicationName}",
+              "Begin ${exercise} in ${applicationName}",
+              "Start a workout in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Сколько я тренировался на этой неделе в ${applicationName}" : {
+      "localizations" : {
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Сколько я тренировался на этой неделе в ${applicationName}",
+              "Сколько я тренировалась на этой неделе в ${applicationName}",
+              "Мои тренировки за неделю в ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "How much did I train this week in ${applicationName}",
+              "How many reps did I do this week in ${applicationName}",
+              "My workouts this week in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

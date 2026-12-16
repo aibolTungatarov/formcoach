@@ -1,4 +1,5 @@
 import Foundation
+import FormEngine
 
 /// Whether the app can ask the language model at all. Says nothing about the network:
 /// that only becomes known when a request fails.
@@ -25,12 +26,12 @@ public enum CoachModelError: String, Error, Sendable, Codable, CaseIterable {
     /// For the user, next to the built-in text shown instead.
     public var message: String {
         switch self {
-        case .offline: "Нет подключения к интернету."
-        case .timedOut: "ИИ-тренер не ответил вовремя."
-        case .busy: "ИИ-тренер сейчас перегружен. Попробуй через минуту."
-        case .refused: "ИИ-тренер не смог на это ответить."
-        case .rejected: "Сервер ИИ-тренера не принял запрос приложения."
-        case .unavailable: "ИИ-тренер сейчас недоступен."
+        case .offline: localized(ru: "Нет подключения к интернету.", en: "No internet connection.")
+        case .timedOut: localized(ru: "ИИ-тренер не ответил вовремя.", en: "The AI coach didn't answer in time.")
+        case .busy: localized(ru: "ИИ-тренер сейчас перегружен. Попробуй через минуту.", en: "The AI coach is busy right now. Try again in a minute.")
+        case .refused: localized(ru: "ИИ-тренер не смог на это ответить.", en: "The AI coach couldn't answer that.")
+        case .rejected: localized(ru: "Сервер ИИ-тренера не принял запрос приложения.", en: "The AI coach server didn't accept the app's request.")
+        case .unavailable: localized(ru: "ИИ-тренер сейчас недоступен.", en: "The AI coach is unavailable right now.")
         }
     }
 

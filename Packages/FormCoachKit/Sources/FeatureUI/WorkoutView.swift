@@ -244,9 +244,9 @@ private struct WorkoutHUD: View {
     /// Explains why the picture is frozen, if it is.
     private var cameraNotice: String? {
         switch session.cameraState?.interruption {
-        case .inUseByAnotherApp: "Камера занята другим приложением"
-        case .overheated: "iPhone перегрелся, камера приостановлена"
-        case .other: "Камера приостановлена"
+        case .inUseByAnotherApp: String(localized: "Камера занята другим приложением")
+        case .overheated: String(localized: "iPhone перегрелся, камера приостановлена")
+        case .other: String(localized: "Камера приостановлена")
         case nil: nil
         }
     }
@@ -267,7 +267,7 @@ private struct WorkoutHUD: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .animation(.snappy, value: session.repCount)
-            Text(session.isPaused ? "пауза" : "повторений · подход \(session.setNumber)")
+            Text(session.isPaused ? "пауза" : "\(CountText.repsNoun(session.repCount)) · подход \(session.setNumber)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

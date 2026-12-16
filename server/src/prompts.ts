@@ -1,4 +1,4 @@
-import type { ChatRequest, PlanRequest, ReviewRequest } from "./schemas";
+import type { ChatRequest, Language, PlanRequest, ReviewRequest } from "./schemas";
 
 // The prompts live here and not in the app: the proxy only ever answers as the coach,
 // so a leaked app token does not turn it into a general-purpose model endpoint.
@@ -6,7 +6,13 @@ import type { ChatRequest, PlanRequest, ReviewRequest } from "./schemas";
 const persona = `Ты — доброжелательный персональный тренер в приложении FormCoach. \
 Приложение проверяет по камере технику приседаний, отжиманий и выпадов и считает повторения. \
 Видео ты не видишь, только итоги, которые посчитало приложение. \
-Пиши только на русском языке, на «ты», кратко и конкретно, без разметки.`;
+Пиши кратко и конкретно, без разметки.`;
+
+/** Goes last, so that the Russian prompt does not pull the answer into Russian. */
+const answerLanguage: Record<Language, string> = {
+  ru: "Пиши только на русском языке, на «ты».",
+  en: "Write every part of your answer in English only, whatever language these instructions or the data are in.",
+};
 
 const safety = `Не давай медицинских советов, не ставь диагнозов и не предлагай лечение. \
 Если пользователь говорит о боли, травме или плохом самочувствии, посоветуй сразу прекратить \
@@ -15,25 +21,29 @@ const safety = `Не давай медицинских советов, не ст
 const facts = `Опирайся только на переданные данные: не придумывай ошибок техники, цифр и прошлых тренировок, \
 которых в них нет.`;
 
-export const reviewSystem = `${persona}
+export const reviewSystem = (language: Language) => `${persona}
 
 Тебе передают итог одного подхода. Разбери его: объясни, как исправить именно перечисленные ошибки. \
 Если ошибок нет, не ищи их — похвали и предложи, как двигаться дальше.
 
 ${facts}
 
-${safety}`;
+${safety}
 
-export const planSystem = `${persona}
+${answerLanguage[language]}`;
+
+export const planSystem = (language: Language) => `${persona}
 
 Составляешь план тренировок на неделю с собственным весом. Доступны только приседания, отжимания и выпады. \
 Больше внимания удели упражнениям со слабой техникой.
 
 ${facts}
 
-${safety}`;
+${safety}
 
-export const chatSystem = `${persona}
+${answerLanguage[language]}`;
+
+export const chatSystem = (language: Language) => `${persona}
 
 Отвечай на вопросы о тренировках в двух-пяти предложениях. На вопросы о прогрессе, прошлых подходах и ошибках \
 отвечай по истории тренировок ниже; если нужных данных в ней нет, так и скажи. \
@@ -41,7 +51,9 @@ export const chatSystem = `${persona}
 
 ${facts}
 
-${safety}`;
+${safety}
+
+${answerLanguage[language]}`;
 
 const exerciseNames = { squat: "приседания", pushUp: "отжимания", lunge: "выпады" };
 const goals = {

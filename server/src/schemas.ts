@@ -2,6 +2,10 @@ import { z } from "zod";
 
 const exercise = z.enum(["squat", "pushUp", "lunge"]);
 
+/** The language of the app. Builds that don't send it are Russian. */
+const language = z.enum(["ru", "en"]).default("ru");
+export type Language = z.infer<typeof language>;
+
 const profile = z.object({
   goal: z.enum(["technique", "strength", "fitness"]),
   level: z.enum(["beginner", "intermediate", "advanced"]),
@@ -17,6 +21,7 @@ const range = z
 // MARK: Requests
 
 export const ReviewRequest = z.object({
+  language,
   exercise,
   reps: z.int().min(1).max(1_000),
   score: z.int().min(0).max(100),
@@ -27,6 +32,7 @@ export const ReviewRequest = z.object({
 export type ReviewRequest = z.infer<typeof ReviewRequest>;
 
 export const PlanRequest = z.object({
+  language,
   profile,
   history,
   limits: z.object({ days: range, sets: range, reps: range }),
@@ -34,6 +40,7 @@ export const PlanRequest = z.object({
 export type PlanRequest = z.infer<typeof PlanRequest>;
 
 export const ChatRequest = z.object({
+  language,
   profile,
   history,
   messages: z

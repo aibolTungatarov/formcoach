@@ -38,7 +38,7 @@ final class WorkoutFeedback {
             case .countdown(let seconds): say(Self.spokenNumber(seconds), urgent: true)
             case .started:
                 scheduler.reset()
-                say("Начали", urgent: true)
+                say(localized(ru: "Начали", en: "Go"), urgent: true)
                 if settings().vibrates { haptics.play(.setStarted) }
             }
         }
@@ -58,7 +58,8 @@ final class WorkoutFeedback {
     }
 
     func restIsOver(nextSet: Int) {
-        say("Отдых окончен. Подход \(Self.spokenNumber(nextSet))")
+        let number = Self.spokenNumber(nextSet)
+        say(localized(ru: "Отдых окончен. Подход \(number)", en: "Rest is over. Set \(number)"))
         if settings().vibrates { haptics.play(.restOver) }
     }
 
@@ -88,7 +89,7 @@ final class WorkoutFeedback {
     /// In words, because the synthesizer may read a bare digit as an ordinal or with a wrong ending.
     static func spokenNumber(_ number: Int) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.locale = AppLanguage.current.locale
         formatter.numberStyle = .spellOut
         return formatter.string(from: number as NSNumber) ?? String(number)
     }
@@ -124,9 +125,9 @@ extension Exercise {
     /// Asks the athlete to take the pose that `SetStarter` waits for.
     var startPoseHint: String {
         switch self {
-        case .squat: "Встань прямо, боком к камере"
-        case .pushUp: "Прими упор лёжа на прямых руках"
-        case .lunge: "Встань прямо и выпрями ноги"
+        case .squat: localized(ru: "Встань прямо, боком к камере", en: "Stand tall with your side to the camera")
+        case .pushUp: localized(ru: "Прими упор лёжа на прямых руках", en: "Get into a push-up position with straight arms")
+        case .lunge: localized(ru: "Встань прямо и выпрями ноги", en: "Stand tall with straight legs")
         }
     }
 }

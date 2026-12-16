@@ -15,7 +15,7 @@ struct WatchWorkoutView: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(.snappy, value: state.reps)
-                    .accessibilityLabel("\(state.reps) \(RussianPlural.reps(state.reps))")
+                    .accessibilityLabel(CountText.reps(state.reps))
                 status(state)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -25,7 +25,7 @@ struct WatchWorkoutView: View {
                     Image(systemName: "heart.fill").foregroundStyle(.red)
                 }
                 .font(.title3)
-                .accessibilityLabel(model.heartRate.beatsPerMinute.map { "Пульс \($0)" } ?? "Пульс неизвестен")
+                .accessibilityLabel(model.heartRate.beatsPerMinute.map { String(localized: "Пульс \($0)") } ?? String(localized: "Пульс неизвестен"))
             }
         } else {
             ContentUnavailableView(

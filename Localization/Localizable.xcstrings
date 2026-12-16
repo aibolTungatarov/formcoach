@@ -1,0 +1,1698 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    " Тренер не заменяет врача." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " The coach is no substitute for a doctor."
+          }
+        }
+      }
+    },
+    "%@" : {
+      "shouldTranslate" : false
+    },
+    "%@ · подход %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · set %2$lld"
+          }
+        }
+      }
+    },
+    "%@ за неделю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ this week"
+          }
+        }
+      }
+    },
+    "%@: подходов %lld, повторений %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: sets %2$lld, reps %3$lld"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld %@" : {
+      "shouldTranslate" : false
+    },
+    "%lld × %lld повт." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$lld reps"
+          }
+        }
+      }
+    },
+    "%lld повт." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повт."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повт."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повт."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повт."
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Has explicit Russian forms on purpose: they make Xcode create ru.lproj, by which AppLanguage recognizes a localized bundle."
+    },
+    "+30 с" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+30 s"
+          }
+        }
+      }
+    },
+    "FormCoach видит твою позу через камеру и по ней проверяет технику. Видео не покидает iPhone. Разреши доступ в Настройках." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach sees your pose through the camera to check your technique. Video never leaves your iPhone. Allow access in Settings."
+          }
+        }
+      }
+    },
+    "FormCoach смотрит на тебя через камеру, считает повторения и подсказывает, как исправить технику — прямо во время подхода." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FormCoach watches you through the camera, counts your reps and tells you how to fix your technique right during the set."
+          }
+        }
+      }
+    },
+    "iPhone перегрелся, камера приостановлена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone is too hot, the camera is paused"
+          }
+        }
+      }
+    },
+    "Вибрация" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration"
+          }
+        }
+      }
+    },
+    "Видео не покидает iPhone: поза и ошибки техники распознаются прямо на нём. Чтобы ИИ-тренер мог ответить, через наш сервер в ИИ-модель компании Anthropic отправляются твои вопросы, цель, уровень и итоги подходов: дата, повторения, оценка и ошибки." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video never leaves your iPhone: your pose and technique are analyzed on the device. For the AI coach to answer, our server sends Anthropic's AI model your questions, goal, level and set results: date, reps, score and mistakes."
+          }
+        }
+      }
+    },
+    "Видно точек тела: %lld из %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body points visible: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Включить голос" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Voice On"
+          }
+        }
+      }
+    },
+    "Во время подхода" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During a Set"
+          }
+        }
+      }
+    },
+    "Встань в кадр целиком и сделай хотя бы одно полное повторение — тогда появится разбор." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step fully into the frame and do at least one full rep to get a review."
+          }
+        }
+      }
+    },
+    "Встроенные подсказки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in tips"
+          }
+        }
+      }
+    },
+    "Выйти" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave"
+          }
+        }
+      }
+    },
+    "Выключить голос" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Voice Off"
+          }
+        }
+      }
+    },
+    "Выпады" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunges"
+          }
+        }
+      }
+    },
+    "Глубина, положение коленей и наклон спины" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depth, knee position and back angle"
+          }
+        }
+      }
+    },
+    "Голосовые подсказки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice Cues"
+          }
+        }
+      }
+    },
+    "Готово" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "Далее" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Данные на устройстве не удалены. Проверь, есть ли свободное место, и попробуй снова. Можно продолжить без истории: новые подходы не сохранятся после закрытия приложения." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data is still on the device. Check that there is free space and try again. You can also continue without history: new sets won't be kept after the app closes."
+          }
+        }
+      }
+    },
+    "Демо" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo"
+          }
+        }
+      }
+    },
+    "Дней с тренировкой: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days with a workout: %lld"
+          }
+        }
+      }
+    },
+    "Добавить 30 секунд отдыха" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add 30 seconds of rest"
+          }
+        }
+      }
+    },
+    "Другое замечание" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other issue"
+          }
+        }
+      }
+    },
+    "Заверши первый подход на вкладке «Тренировка» — здесь появятся графики и история." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish your first set on the Workout tab, and your charts and history will appear here."
+          }
+        }
+      }
+    },
+    "Завершить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        }
+      }
+    },
+    "Задать этот вопрос тренеру" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks the coach this question"
+          }
+        }
+      }
+    },
+    "Закрыть" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "ИИ-тренер в кармане" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An AI Coach in Your Pocket"
+          }
+        }
+      }
+    },
+    "ИИ-тренер не подключён в этой сборке, поэтому ответы — из встроенных подсказок." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI coach is not connected in this build, so answers come from built-in tips."
+          }
+        }
+      }
+    },
+    "История не сохранится после закрытия приложения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History won't be kept after the app closes"
+          }
+        }
+      }
+    },
+    "Итоги подхода" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Summary"
+          }
+        }
+      }
+    },
+    "Какое упражнение начать?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which exercise do you want to start?"
+          }
+        }
+      }
+    },
+    "Камера занята другим приложением" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is in use by another app"
+          }
+        }
+      }
+    },
+    "Камера приостановлена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is paused"
+          }
+        }
+      }
+    },
+    "Камера сбоку на полу, 2 м" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera at your side on the floor, 2 m away"
+          }
+        }
+      }
+    },
+    "Камера сбоку, 2–3 м, на уровне пояса" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera at your side, 2–3 m away, waist height"
+          }
+        }
+      }
+    },
+    "Камера сбоку, 3 м, видно всё тело" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera at your side, 3 m away, whole body visible"
+          }
+        }
+      }
+    },
+    "Между подходами" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between Sets"
+          }
+        }
+      }
+    },
+    "Музыка становится тише, пока тренер говорит." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music gets quieter while the coach speaks."
+          }
+        }
+      }
+    },
+    "На этом устройстве нет голоса для языка приложения. Добавь его в Настройках iPhone: «Универсальный доступ» → «Устный контент» → «Голоса»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no voice for the app's language. Add one in iPhone Settings: Accessibility → Spoken Content → Voices."
+          }
+        }
+      }
+    },
+    "Настройки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Начать" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Начать ${exercise}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start ${exercise}"
+          }
+        }
+      }
+    },
+    "Начать подход %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Set %lld"
+          }
+        }
+      }
+    },
+    "Начать сразу" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Now"
+          }
+        }
+      }
+    },
+    "Начать упражнение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Exercise"
+          }
+        }
+      }
+    },
+    "Начни подход в FormCoach на iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a set in FormCoach on your iPhone."
+          }
+        }
+      }
+    },
+    "Не сейчас" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        }
+      }
+    },
+    "Не удалось запустить камеру" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Start the Camera"
+          }
+        }
+      }
+    },
+    "Не удалось открыть историю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open your history"
+          }
+        }
+      }
+    },
+    "Не удалось сохранить подход" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save the Set"
+          }
+        }
+      }
+    },
+    "Недель подряд: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weeks in a row: %lld"
+          }
+        }
+      }
+    },
+    "Неделя" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        }
+      }
+    },
+    "Неизвестное упражнение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown exercise"
+          }
+        }
+      }
+    },
+    "Нет доступа к камере" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Camera Access"
+          }
+        }
+      }
+    },
+    "Нет доступа. Разреши FormCoach записывать тренировки: «Здоровье» → профиль → «Приложения»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access. Allow FormCoach to save workouts: Health → your profile → Apps."
+          }
+        }
+      }
+    },
+    "Нет засчитанных повторений" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Reps Counted"
+          }
+        }
+      }
+    },
+    "Нет тренировки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Workout"
+          }
+        }
+      }
+    },
+    "Новичок" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginner"
+          }
+        }
+      }
+    },
+    "О чём поговорим?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What would you like to know?"
+          }
+        }
+      }
+    },
+    "Опытный" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced"
+          }
+        }
+      }
+    },
+    "Остановить ответ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop answering"
+          }
+        }
+      }
+    },
+    "Ответ ИИ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI answer"
+          }
+        }
+      }
+    },
+    "Ответ остановлен" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer stopped"
+          }
+        }
+      }
+    },
+    "Отвечает ИИ на сервере — он может ошибаться. Ему отправляются твои вопросы, цель, уровень и сводка тренировок, но не видео." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answers come from an AI on a server and can be wrong. It receives your questions, goal, level and a workout summary, but never video."
+          }
+        }
+      }
+    },
+    "Отдых" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        }
+      }
+    },
+    "Отдых %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest %@"
+          }
+        }
+      }
+    },
+    "Отдых окончен" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest is over"
+          }
+        }
+      }
+    },
+    "Отдых после подхода %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest after set %lld"
+          }
+        }
+      }
+    },
+    "Отжимания" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-ups"
+          }
+        }
+      }
+    },
+    "Открой FormCoach и сделай первый подход" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open FormCoach and do your first set"
+          }
+        }
+      }
+    },
+    "Открывает камеру и начинает подход выбранного упражнения." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the camera and starts a set of the chosen exercise."
+          }
+        }
+      }
+    },
+    "Открыть Настройки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "Отправить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "Отрезок" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segment"
+          }
+        }
+      }
+    },
+    "Оценка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score"
+          }
+        }
+      }
+    },
+    "Оценка %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score %lld"
+          }
+        }
+      }
+    },
+    "Оценка техники" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique Score"
+          }
+        }
+      }
+    },
+    "Оценка техники %lld из 100" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique score %lld out of 100"
+          }
+        }
+      }
+    },
+    "Ошибка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mistake"
+          }
+        }
+      }
+    },
+    "Ошибок не замечено" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mistakes found"
+          }
+        }
+      }
+    },
+    "Пауза" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "План на неделю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly Plan"
+          }
+        }
+      }
+    },
+    "Повторений за 8 недель" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps in 8 weeks"
+          }
+        }
+      }
+    },
+    "Повторений нет" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Reps"
+          }
+        }
+      }
+    },
+    "Повторения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps"
+          }
+        }
+      }
+    },
+    "Повторения по неделям" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps per Week"
+          }
+        }
+      }
+    },
+    "Повторить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "Под твою цель, уровень и историю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For your goal, level and history"
+          }
+        }
+      }
+    },
+    "Подход %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld"
+          }
+        }
+      }
+    },
+    "Подход %lld · %lld из 100" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %1$lld · %2$lld out of 100"
+          }
+        }
+      }
+    },
+    "Подход %lld · пауза" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld · paused"
+          }
+        }
+      }
+    },
+    "Подход %lld · приготовься" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld · get ready"
+          }
+        }
+      }
+    },
+    "Подход %lld: %lld из 100" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %1$lld: %2$lld out of 100"
+          }
+        }
+      }
+    },
+    "Подход не сохранён. Проверь, что всё тело видно в кадре, и выполняй движение на полную амплитуду." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The set wasn't saved. Check that your whole body is in the frame and use the full range of motion."
+          }
+        }
+      }
+    },
+    "Пока без истории. Сделай несколько подходов, и план учтёт твою технику." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No history yet. Do a few sets and the plan will take your technique into account."
+          }
+        }
+      }
+    },
+    "Пока нет тренировок" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Workouts Yet"
+          }
+        }
+      }
+    },
+    "Показать без сохранения" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Without Saving"
+          }
+        }
+      }
+    },
+    "Пора на подход %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time for set %lld"
+          }
+        }
+      }
+    },
+    "Последние подходы" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Sets"
+          }
+        }
+      }
+    },
+    "Последнюю тренировку не удалось сохранить в «Здоровье»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last workout couldn't be saved to Health."
+          }
+        }
+      }
+    },
+    "Поставь телефон на пол в 2–3 м сбоку, чтобы в кадр попадало всё тело — от головы до стоп." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put your phone on the floor 2–3 m to your side so that your whole body is in the frame, head to feet."
+          }
+        }
+      }
+    },
+    "Поставь телефон правильно" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place Your Phone"
+          }
+        }
+      }
+    },
+    "Приватность" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Приготовься" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get ready"
+          }
+        }
+      }
+    },
+    "Приседания" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Squats"
+          }
+        }
+      }
+    },
+    "Проверь, есть ли на iPhone свободное место." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that your iPhone has free space."
+          }
+        }
+      }
+    },
+    "Прогресс" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress"
+          }
+        }
+      }
+    },
+    "Продолжить" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        }
+      }
+    },
+    "Продолжить без истории" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Without History"
+          }
+        }
+      }
+    },
+    "Продолжить подход" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Set"
+          }
+        }
+      }
+    },
+    "Прямая линия корпуса и амплитуда в локтях" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straight body line and elbow range"
+          }
+        }
+      }
+    },
+    "Пульс %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate %lld"
+          }
+        }
+      }
+    },
+    "Пульс неизвестен" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate unknown"
+          }
+        }
+      }
+    },
+    "Разбираю подход…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviewing your set…"
+          }
+        }
+      }
+    },
+    "Разбор от ИИ-тренера" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Coach Review"
+          }
+        }
+      }
+    },
+    "Разбор подхода" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Review"
+          }
+        }
+      }
+    },
+    "Расскажи о себе" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell Us About Yourself"
+          }
+        }
+      }
+    },
+    "Рассказывает, сколько подходов и повторений сделано на этой неделе." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you how many sets and reps you did this week."
+          }
+        }
+      }
+    },
+    "Серия недель подряд и повторения за эту неделю." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week streak and this week's reps."
+          }
+        }
+      }
+    },
+    "Сила" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        }
+      }
+    },
+    "Сменить камеру" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Camera"
+          }
+        }
+      }
+    },
+    "Составить заново" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a New Plan"
+          }
+        }
+      }
+    },
+    "Составляю план…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making your plan…"
+          }
+        }
+      }
+    },
+    "Сохранять" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Сохранять в «Здоровье»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Health"
+          }
+        }
+      }
+    },
+    "Сохранять тренировки в «Здоровье»?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save workouts to Health?"
+          }
+        }
+      }
+    },
+    "Спроси про технику, нагрузку или свой прогресс." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about technique, how much to train, or your progress."
+          }
+        }
+      }
+    },
+    "Спроси тренера" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the coach"
+          }
+        }
+      }
+    },
+    "Спросить ИИ ещё раз" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the AI Again"
+          }
+        }
+      }
+    },
+    "Средний" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intermediate"
+          }
+        }
+      }
+    },
+    "Средняя оценка недели" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average score this week"
+          }
+        }
+      }
+    },
+    "Старт через %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting in %lld"
+          }
+        }
+      }
+    },
+    "Считать повторения вслух" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count Reps Aloud"
+          }
+        }
+      }
+    },
+    "Техника" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique"
+          }
+        }
+      }
+    },
+    "Тренер" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach"
+          }
+        }
+      }
+    },
+    "Тренер думает…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The coach is thinking…"
+          }
+        }
+      }
+    },
+    "Тренер: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach: %@"
+          }
+        }
+      }
+    },
+    "Тренировка" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout"
+          }
+        }
+      }
+    },
+    "Тренировка и примерные калории. Вес из «Здоровья» нужен только для расчёта калорий и не покидает iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The workout and estimated calories. Your weight from Health is only used to estimate calories and never leaves the iPhone."
+          }
+        }
+      }
+    },
+    "Тренировки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        }
+      }
+    },
+    "Тренировки за неделю" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts This Week"
+          }
+        }
+      }
+    },
+    "Туда попадут время тренировки и примерные калории. Изменить решение можно в настройках." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout time and estimated calories will be saved. You can change this in Settings."
+          }
+        }
+      }
+    },
+    "Ты: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You: %@"
+          }
+        }
+      }
+    },
+    "Угол в коленях и устойчивость корпуса" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knee angle and a steady torso"
+          }
+        }
+      }
+    },
+    "Упражнение" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise"
+          }
+        }
+      }
+    },
+    "Уровень" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level"
+          }
+        }
+      }
+    },
+    "Учтены последние подходы: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on recent sets: %lld"
+          }
+        }
+      }
+    },
+    "Форма" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness"
+          }
+        }
+      }
+    },
+    "Цель" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal"
+          }
+        }
+      }
+    },
+    "Цель и уровень помогают тренеру подбирать подсказки и нагрузку." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal and level help the coach choose tips and training volume."
+          }
+        }
+      }
+    },
+    "Цель: %@ · Уровень: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal: %1$@ · Level: %2$@"
+          }
+        }
+      }
+    },
+    "Частые ошибки" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common Mistakes"
+          }
+        }
+      }
+    },
+    "Чисто" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clean"
+          }
+        }
+      }
+    },
+    "Это поможет тренеру подбирать подсказки и нагрузку. Изменить можно в любой момент в настройках на вкладке «Прогресс»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This helps the coach choose tips and training volume. You can change it any time in Settings on the Progress tab."
+          }
+        }
+      }
+    },
+    "из 100" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "out of 100"
+          }
+        }
+      }
+    },
+    "на этой неделе" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this week"
+          }
+        }
+      }
+    },
+    "пауза" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paused"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

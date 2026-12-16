@@ -23,15 +23,15 @@ public enum FormIssue: String, Sendable, Codable, CaseIterable, Hashable {
     case hipsTooHigh
     case bodyNotVisible
 
-    /// Short Russian voice/on-screen cue.
+    /// Short voice and on-screen cue.
     public var cue: String {
         switch self {
-        case .insufficientDepth: "Глубже"
-        case .kneesCaveIn: "Колени наружу"
-        case .torsoTooFarForward: "Грудь выше"
-        case .hipsSagging: "Не прогибай поясницу"
-        case .hipsTooHigh: "Опусти таз"
-        case .bodyNotVisible: "Встань в кадр целиком"
+        case .insufficientDepth: localized(ru: "Глубже", en: "Go deeper")
+        case .kneesCaveIn: localized(ru: "Колени наружу", en: "Knees out")
+        case .torsoTooFarForward: localized(ru: "Грудь выше", en: "Chest up")
+        case .hipsSagging: localized(ru: "Не прогибай поясницу", en: "Don't let your hips sag")
+        case .hipsTooHigh: localized(ru: "Опусти таз", en: "Lower your hips")
+        case .bodyNotVisible: localized(ru: "Встань в кадр целиком", en: "Step fully into the frame")
         }
     }
 

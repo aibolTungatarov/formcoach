@@ -78,7 +78,7 @@ struct StartGuideView: View {
         switch state {
         case .notInFrame: FormIssue.bodyNotVisible.cue
         case .notInStartPose: exercise.startPoseHint
-        case .countdown, .started: "Приготовься"
+        case .countdown, .started: String(localized: "Приготовься")
         }
     }
 

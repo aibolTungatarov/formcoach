@@ -47,7 +47,7 @@ struct RestBar: View {
                         Text(isOver ? "Отдых окончен" : "Отдых")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text(isOver ? "Пора на подход \(nextSet)" : Self.format(timer.secondsLeft(at: context.date)))
+                        Text(isOver ? String(localized: "Пора на подход \(nextSet)") : Self.format(timer.secondsLeft(at: context.date)))
                             .font(.title2.bold().monospacedDigit())
                     }
                     .accessibilityElement(children: .combine)

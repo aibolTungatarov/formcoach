@@ -88,21 +88,28 @@ public struct TemplatePlanGenerator: Sendable {
 
     static func focus(for exercise: Exercise, goal: CoachProfile.Goal, topIssue: String?) -> String {
         if let topIssue {
-            return "\(topIssue.capitalizedFirst) — исправляем. \(TechniqueAdvice.tip(for: topIssue, exercise: exercise))"
+            let tip = TechniqueAdvice.tip(for: topIssue, exercise: exercise)
+            return localized(
+                ru: "\(topIssue.capitalizedFirst) — исправляем. \(tip)",
+                en: "To fix: \(topIssue.lowercasedFirst). \(tip)"
+            )
         }
         return switch goal {
-        case .technique: "\(exercise.coachName.capitalizedFirst): медленный темп и полная амплитуда."
-        case .strength: "\(exercise.coachName.capitalizedFirst): три секунды вниз, уверенно вверх."
-        case .fitness: "\(exercise.coachName.capitalizedFirst): ровный темп и короткий отдых."
+        case .technique: localized(ru: "\(exercise.coachName.capitalizedFirst): медленный темп и полная амплитуда.", en: "\(exercise.coachName.capitalizedFirst): slow tempo and full range of motion.")
+        case .strength: localized(ru: "\(exercise.coachName.capitalizedFirst): три секунды вниз, уверенно вверх.", en: "\(exercise.coachName.capitalizedFirst): three seconds down, strong on the way up.")
+        case .fitness: localized(ru: "\(exercise.coachName.capitalizedFirst): ровный темп и короткий отдых.", en: "\(exercise.coachName.capitalizedFirst): steady tempo and short rests.")
         }
     }
 
     static func note(for goal: CoachProfile.Goal) -> String {
         let rest = switch goal {
-        case .technique: "60–90 секунд"
-        case .strength: "около двух минут"
-        case .fitness: "45–60 секунд"
+        case .technique: localized(ru: "60–90 секунд", en: "60–90 seconds")
+        case .strength: localized(ru: "около двух минут", en: "about two minutes")
+        case .fitness: localized(ru: "45–60 секунд", en: "45–60 seconds")
         }
-        return "Перед тренировкой разомнись 5 минут. Между подходами отдыхай \(rest). \(CoachSafety.planNote)"
+        return localized(
+            ru: "Перед тренировкой разомнись 5 минут. Между подходами отдыхай \(rest). \(CoachSafety.planNote)",
+            en: "Warm up for 5 minutes before training. Rest for \(rest) between sets. \(CoachSafety.planNote)"
+        )
     }
 }

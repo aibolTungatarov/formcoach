@@ -60,8 +60,8 @@ struct WorkoutHistoryReport: Sendable {
 
     // MARK: - Text
 
-    static let emptyText = "Сохранённых подходов пока нет."
-    static let unavailableText = "История тренировок сейчас недоступна."
+    static var emptyText: String { localized(ru: "Сохранённых подходов пока нет.", en: "No saved sets yet.") }
+    static var unavailableText: String { localized(ru: "История тренировок сейчас недоступна.", en: "The workout history is unavailable right now.") }
 
     /// One line per set, for the language model. The latest set is marked and every set has its time:
     /// with dates alone, the model mixed up the order of sets made on the same day.
@@ -71,9 +71,13 @@ struct WorkoutHistoryReport: Sendable {
             let issues = TemplateCoachService.rankIssues(entry.issues)
                 .map { "\($0.text) ×\($0.count)" }
                 .joined(separator: ", ")
-            return "\(index == 0 ? "Последний подход, " : "")\(Self.dateTimeText(entry.date)): \(entry.exercise.coachName), "
-                + "\(RussianText.reps(entry.reps)), техника \(entry.score) из 100, "
-                + "ошибки: \(issues.isEmpty ? "нет" : issues)"
+            let time = Self.dateTimeText(entry.date), name = entry.exercise.coachName, reps = CountText.reps(entry.reps)
+            return localized(
+                ru: "\(index == 0 ? "Последний подход, " : "")\(time): \(name), \(reps), "
+                    + "техника \(entry.score) из 100, ошибки: \(issues.isEmpty ? "нет" : issues)",
+                en: "\(index == 0 ? "Latest set, " : "")\(time): \(name), \(reps), "
+                    + "technique \(entry.score) out of 100, mistakes: \(issues.isEmpty ? "none" : issues)"
+            )
         }
         .joined(separator: "\n")
     }
@@ -82,18 +86,22 @@ struct WorkoutHistoryReport: Sendable {
     var summaryText: String {
         guard !entries.isEmpty else { return Self.emptyText }
         return stats.map { stat in
-            var line = "\(stat.exercise.coachName.capitalizedFirst): \(RussianText.sets(stat.sets)), "
-                + "\(RussianText.reps(stat.reps)), средняя техника \(stat.averageScore) из 100."
+            let name = stat.exercise.coachName.capitalizedFirst
+            let counts = "\(CountText.sets(stat.sets)), \(CountText.reps(stat.reps))"
+            var line = localized(
+                ru: "\(name): \(counts), средняя техника \(stat.averageScore) из 100.",
+                en: "\(name): \(counts), average technique \(stat.averageScore) out of 100."
+            )
             if let trend = stat.trend {
                 let comparison = switch trend {
-                case 3...: " Последние подходы лучше прежних на \(RussianText.points(trend))."
-                case ...(-3): " Последние подходы слабее прежних на \(RussianText.points(-trend))."
-                default: " Техника держится на одном уровне."
+                case 3...: localized(ru: " Последние подходы лучше прежних на \(CountText.points(trend)).", en: " Recent sets are better than earlier ones by \(CountText.points(trend)).")
+                case ...(-3): localized(ru: " Последние подходы слабее прежних на \(CountText.points(-trend)).", en: " Recent sets are weaker than earlier ones by \(CountText.points(-trend)).")
+                default: localized(ru: " Техника держится на одном уровне.", en: " Technique is holding steady.")
                 }
                 line += comparison
             }
             if let issue = stat.topIssue {
-                line += " Чаще всего: «\(issue.lowercasedFirst)» (\(RussianText.times(stat.topIssueCount)))."
+                line += localized(ru: " Чаще всего: «\(issue.lowercasedFirst)» (\(CountText.times(stat.topIssueCount))).", en: " Most common mistake: \(issue.lowercasedFirst) (\(CountText.times(stat.topIssueCount))).")
             }
             return line
         }
@@ -101,12 +109,12 @@ struct WorkoutHistoryReport: Sendable {
     }
 
     static func dateText(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "ru_RU")))
+        date.formatted(.dateTime.day().month(.wide).locale(AppLanguage.current.locale))
     }
 
     static func dateTimeText(_ date: Date) -> String {
         let time = date.formatted(
-            .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Locale(identifier: "ru_RU"))
+            .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(AppLanguage.current.locale)
         )
         return "\(dateText(date)), \(time)"
     }
@@ -119,7 +127,8 @@ struct WorkoutHistoryReport: Sendable {
         do {
             let report = WorkoutHistoryReport(entries: try await history.latest(chatSetLimit))
             guard !report.entries.isEmpty else { return emptyText }
-            return "\(report.summaryText)\n\nПодходы, сначала новые:\n\(report.listText)".truncated(to: maxChatCharacters)
+            let title = localized(ru: "Подходы, сначала новые:", en: "Sets, newest first:")
+            return "\(report.summaryText)\n\n\(title)\n\(report.listText)".truncated(to: maxChatCharacters)
         } catch {
             try rethrowIfCancelled(error)
             return unavailableText

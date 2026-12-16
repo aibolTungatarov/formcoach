@@ -55,15 +55,15 @@ public enum TechniqueScoring {
 }
 
 extension FormIssue {
-    /// Russian description for reports and charts. `cue` is the short voice command.
+    /// Description for reports and charts. `cue` is the short voice command.
     public var title: String {
         switch self {
-        case .insufficientDepth: "Недостаточная глубина"
-        case .kneesCaveIn: "Колени заваливаются внутрь"
-        case .torsoTooFarForward: "Корпус слишком наклонён вперёд"
-        case .hipsSagging: "Таз провисает"
-        case .hipsTooHigh: "Таз поднят слишком высоко"
-        case .bodyNotVisible: "Тело не полностью в кадре"
+        case .insufficientDepth: localized(ru: "Недостаточная глубина", en: "Not enough depth")
+        case .kneesCaveIn: localized(ru: "Колени заваливаются внутрь", en: "Knees caving in")
+        case .torsoTooFarForward: localized(ru: "Корпус слишком наклонён вперёд", en: "Torso leaning too far forward")
+        case .hipsSagging: localized(ru: "Таз провисает", en: "Hips sagging")
+        case .hipsTooHigh: localized(ru: "Таз поднят слишком высоко", en: "Hips too high")
+        case .bodyNotVisible: localized(ru: "Тело не полностью в кадре", en: "Body not fully in the frame")
         }
     }
 

@@ -70,13 +70,13 @@ struct WeeklyPlanView: View {
     private var profileText: String {
         let goal = TrainingGoal(rawValue: profile.goal.rawValue)?.title ?? ""
         let level = TrainingLevel(rawValue: profile.level.rawValue)?.title ?? ""
-        return "Цель: \(goal.lowercased()) · Уровень: \(level.lowercased())"
+        return String(localized: "Цель: \(goal.lowercased()) · Уровень: \(level.lowercased())")
     }
 
     private func historyText(_ plan: WeeklyPlan) -> String {
         plan.historySetCount == 0
-            ? "Пока без истории. Сделай несколько подходов, и план учтёт твою технику."
-            : "Учтены последние подходы: \(plan.historySetCount)"
+            ? String(localized: "Пока без истории. Сделай несколько подходов, и план учтёт твою технику.")
+            : String(localized: "Учтены последние подходы: \(plan.historySetCount)")
     }
 }
 
@@ -130,8 +130,11 @@ private struct PlanDayCard: View {
     }
 
     private static func weekdayName(_ weekday: Int) -> String {
-        let names = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
-        return names.indices.contains(weekday - 1) ? names[weekday - 1] : ""
+        // The calendar counts from Sunday, plans from Monday.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLanguage.current.locale
+        let names = calendar.standaloneWeekdaySymbols
+        return (1...7).contains(weekday) ? names[weekday % 7].localizedCapitalized : ""
     }
 }
 

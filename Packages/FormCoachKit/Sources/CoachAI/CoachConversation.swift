@@ -1,4 +1,5 @@
 import Foundation
+import FormEngine
 
 /// An answer in the coach chat, possibly still growing.
 public struct CoachAnswer: Sendable, Equatable {
@@ -30,12 +31,12 @@ public struct CoachAnswer: Sendable, Equatable {
     }
 
     /// Questions both the model and the built-in coach can answer.
-    public static let starterQuestions = [
-        "Почему колени уходят внутрь?",
-        "Как держать корпус в отжиманиях?",
-        "Сколько подходов делать?",
-        "Какой у меня прогресс?",
-    ]
+    public static var starterQuestions: [String] { [
+        localized(ru: "Почему колени уходят внутрь?", en: "Why do my knees cave in?"),
+        localized(ru: "Как держать корпус в отжиманиях?", en: "How do I keep my body straight in push-ups?"),
+        localized(ru: "Сколько подходов делать?", en: "How many sets should I do?"),
+        localized(ru: "Какой у меня прогресс?", en: "How is my progress?"),
+    ] }
 }
 
 /// The coach chat: the cloud model when it is configured and reachable, built-in answers otherwise.

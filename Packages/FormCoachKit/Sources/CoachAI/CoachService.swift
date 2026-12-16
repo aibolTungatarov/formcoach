@@ -6,7 +6,7 @@ public struct SetSummaryInput: Sendable, Equatable, Codable {
     public var exercise: Exercise
     /// Reps counted by FormEngine.
     public var reps: Int
-    /// Human-readable technique issues in Russian, one entry per occurrence
+    /// Human-readable technique issues in the app's language, one entry per occurrence
     /// (e.g. "колени заваливаются внутрь" twice if it happened in two reps).
     public var issues: [String]
     /// Overall technique score for the set, 0...100.
@@ -69,12 +69,12 @@ public enum CoachServiceFactory {
 }
 
 extension Exercise {
-    /// Russian name used in coach texts (lowercase, accusative-friendly).
+    /// Name used in coach texts (lowercase, accusative-friendly).
     var coachName: String {
         switch self {
-        case .squat: "приседания"
-        case .pushUp: "отжимания"
-        case .lunge: "выпады"
+        case .squat: localized(ru: "приседания", en: "squats")
+        case .pushUp: localized(ru: "отжимания", en: "push-ups")
+        case .lunge: localized(ru: "выпады", en: "lunges")
         }
     }
 }
