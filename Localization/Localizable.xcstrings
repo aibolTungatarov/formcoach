@@ -463,32 +463,32 @@
         }
       }
     },
-    "Камера сбоку на полу, 2 м" : {
+    "Камера сбоку на полу, 2 м" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera at your side on the floor, 2 m away"
+            "value" : "Camera at your side on the floor, 2 m away"
           }
         }
       }
     },
-    "Камера сбоку, 2–3 м, на уровне пояса" : {
+    "Камера сбоку, 2–3 м, на уровне пояса" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera at your side, 2–3 m away, waist height"
+            "value" : "Camera at your side, 2–3 m away, waist height"
           }
         }
       }
     },
-    "Камера сбоку, 3 м, видно всё тело" : {
+    "Камера сбоку, 3 м, видно всё тело" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera at your side, 3 m away, whole body visible"
+            "value" : "Camera at your side, 3 m away, whole body visible"
           }
         }
       }
@@ -1143,12 +1143,12 @@
         }
       }
     },
-    "Поставь телефон на пол в 2–3 м сбоку, чтобы в кадр попадало всё тело — от головы до стоп." : {
+    "Поставь телефон на пол в 2–3 м сбоку, чтобы в кадр попадало всё тело — от головы до стоп." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Put your phone on the floor 2–3 m to your side so that your whole body is in the frame, head to feet."
+            "value" : "Put your phone on the floor 2–3 m to your side so that your whole body is in the frame, head to feet."
           }
         }
       }

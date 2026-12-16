@@ -4,9 +4,9 @@ public extension Exercise {
     /// Where to put the phone so the pose detector sees the important joints.
     var cameraHint: String {
         switch self {
-        case .squat: String(localized: "Камера сбоку, 2–3 м, на уровне пояса")
-        case .pushUp: String(localized: "Камера сбоку на полу, 2 м")
-        case .lunge: String(localized: "Камера сбоку, 3 м, видно всё тело")
+        case .squat: String(localized: "Камера сбоку, 2–3 м, на уровне пояса")
+        case .pushUp: String(localized: "Камера сбоку на полу, 2 м")
+        case .lunge: String(localized: "Камера сбоку, 3 м, видно всё тело")
         }
     }
 
