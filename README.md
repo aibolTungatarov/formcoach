@@ -10,6 +10,7 @@ FormCoach — iOS-приложение, которое через камеру i
 - **AVFoundation** — захват видео с камеры
 - **Vision** (`DetectHumanBodyPoseRequest`) — 19 точек скелета в каждом кадре
 - **FormEngine** — собственный движок на чистом Swift: геометрия, фильтрация, подсчёт повторений, правила техники
+- **Core ML, Create ML** — определение упражнения по трём секундам движения; обучение воспроизводится одной командой
 - **ИИ-тренер** — сервер на Cloudflare Workers (TypeScript) перед Anthropic API: структурированный вывод для разбора и плана, потоковый чат (SSE); без сети — встроенные подсказки
 - **SwiftData** — история тренировок, подходов и повторений
 - **HealthKit, ActivityKit, WidgetKit, App Intents, WatchConnectivity** — «Здоровье», Live Activity и Dynamic Island, виджеты, Siri и «Быстрые команды», приложение для Apple Watch
@@ -25,6 +26,7 @@ graph TD
     App[FormCoach app] --> FeatureUI
     FeatureUI --> PoseKit
     FeatureUI --> FormEngine
+    FeatureUI --> ExerciseML
     FeatureUI --> CoachAI
     FeatureUI --> Persistence
     FeatureUI --> Ecosystem
@@ -35,6 +37,8 @@ graph TD
     Watch[Watch app] --> WorkoutLink
     WorkoutLink --> FormEngine
     PoseKit --> FormEngine
+    ExerciseML --> FormEngine
+    Trainer[Tools/ExerciseTrainer] -. Create ML .-> ExerciseML
     CoachAI --> FormEngine
     Persistence --> FormEngine
     PoseKit -. AVFoundation + Vision .- Camera[(Камера)]
@@ -47,6 +51,7 @@ graph TD
 |---|---|
 | `FormEngine` | Типы позы (`PoseFrame`, `Joint`), упражнения, подсчёт повторений, правила техники. Без Apple-фреймворков. |
 | `PoseKit` | Камера/видео → Vision → `PoseFrame` (перевод координат, маппинг суставов). |
+| `ExerciseML` | Определяет упражнение по движению: признаки окна поз, модель Core ML, автовыбор с порогом уверенности. |
 | `CoachAI` | Разбор подхода, чат и план: клиент сервера ИИ-тренера и встроенные ответы на русском. |
 | `Persistence` | SwiftData-модели `WorkoutSession`, `ExerciseSet`, `RepRecord`. |
 | `WorkoutLink` | Состояние текущего подхода — общее для приложения, Live Activity и часов. |
@@ -54,6 +59,10 @@ graph TD
 | `FeatureUI` | Экраны SwiftUI: выбор упражнения, тренировка, итоги, история. |
 
 Подробнее — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Распознавание упражнения
+
+Экран «Определить упражнение» узнаёт приседания, отжимания и выпады по движению и сам открывает тренировку; выбрать вручную можно в любой момент. Модель обучена **только на синтетических позах**. На отложенных синтетических спортсменах точность по окнам — 99,8%, с плохими углами камеры и шумным детектором — 95,7%, на движениях, которых не было в обучении, — 92,3%. **Точность на реальных людях пока неизвестна.** Данные, матрица ошибок, ограничения и переобучение — в [docs/ML.md](docs/ML.md).
 
 ## Как запустить
 
@@ -118,7 +127,7 @@ cd server && npm install && npm test
 - [x] **3. Обратная связь** — автостарт с отсчётом, голосовые подсказки, вибрация и таймер отдыха
 - [ ] **4. Данные и прогресс (MVP)** — история тренировок в SwiftData, графики прогресса
 - [ ] **5. ИИ-тренер** — облачный LLM через свой сервер: разбор подхода, чат и план
-- [ ] **6. ML-классификатор** — Core ML-модель для распознавания упражнения и ошибок
+- [ ] **6. ML-классификатор** — Core ML-модель определяет упражнение по движению *(обучена на синтетике, нужна проверка на реальных видео)*
 - [ ] **7. Экосистема Apple** — HealthKit, Apple Watch, виджеты, Shortcuts
 - [ ] **8. Полировка** — дизайн, доступность, локализация, производительность
 - [ ] **9. Релиз** — TestFlight, App Store

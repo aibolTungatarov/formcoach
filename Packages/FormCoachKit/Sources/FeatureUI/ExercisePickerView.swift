@@ -11,6 +11,7 @@ public struct ExercisePickerView: View {
         NavigationStack(path: $router.path) {
             ScrollView {
                 VStack(spacing: 16) {
+                    ExerciseDetectionCard { router.isDetectingExercise = true }
                     ForEach(Exercise.allCases) { exercise in
                         NavigationLink(value: exercise) {
                             ExerciseCard(exercise: exercise)
@@ -27,6 +28,7 @@ public struct ExercisePickerView: View {
                     .id(exercise)
             }
         }
+        .detectsExercise(with: router)
     }
 }
 

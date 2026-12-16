@@ -21,6 +21,14 @@
 - `PoseCoordinates` — перевод координат Vision (начало внизу слева) в координаты FormEngine (вверху слева), зеркалирование для фронтальной камеры. Не зависит от Vision, покрыт тестами.
 - `VisionJointMapping` — соответствие `HumanBodyPoseObservation.JointName` ↔ `FormEngine.Joint`.
 
+### ExerciseML
+Определяет упражнение по движению. Единственный модуль, который импортирует Core ML.
+- `ExerciseClassifier` — протокол: окно поз → `ExercisePrediction` (упражнение или `other` и уверенность). `CoreMLExerciseClassifier` — реализация с моделью из ресурсов пакета (`ExerciseWindowModel.mlmodel`, Xcode компилирует её в `.mlmodelc`).
+- `PoseWindowFeatures` — 40 признаков трёхсекундного окна. Этот же код считает их при обучении.
+- `ExerciseSelector` — автовыбор: три уверенных (≥ 0,8) одинаковых ответа подряд с шагом 0,5 с. Время берётся из кадров, поэтому поведение воспроизводимо в тестах.
+- `ExerciseTraining` — отдельный таргет с генератором синтетических спортсменов, форматом записей и матрицей ошибок. Нужен тестам и `Tools/ExerciseTrainer`, в приложение не входит.
+- `Tools/ExerciseTrainer` — пакет только для macOS: извлекает позы из видео через `VideoFilePoseProvider`, обучает модель в Create ML и пишет отчёт. Подробно — в [ML.md](ML.md).
+
 ### CoachAI
 Разбор подхода, чат с тренером и план на неделю. Не зависит от хранилища и UI.
 
@@ -81,6 +89,7 @@ SwiftData: `WorkoutSession` → `ExerciseSet` → `RepRecord` (каскадно�
 - Тренер: `CoachReviewCard` (разбор подхода; готовый текст отдаёт через `onReview`), `CoachChatView`, `WeeklyPlanView`. История передаётся через `@Environment(\.workoutHistory)`; в приложении это `StoredWorkoutHistory` поверх SwiftData. Текст разбора сохраняется вместе с подходом, и старый отчёт показывает его, а не генерирует заново. Встроенный разбор, показанный из-за сбоя ИИ, не сохраняется: при следующем открытии ИИ получит ещё одну попытку.
 
 - `WorkoutEcosystem` и модификатор `showsWorkoutOutsideApp` связывают экран тренировки с Ecosystem; `WorkoutRouter` открывает упражнение по команде Siri и не прерывает подход, в котором уже есть повторения.
+- `ExerciseDetectionView` и `ExerciseDetectionSession` — экран «Определить упражнение». Узнанное упражнение открывается само через 3 секунды, потому что спортсмен стоит далеко от экрана; до этого его можно сменить вручную. Тренировка начинается только после остановки камеры этого экрана. Открытием управляет `WorkoutRouter.isDetectingExercise`.
 
 ### App, Widgets и Watch
 - `App/WorkoutIntents.swift` — интенты и фразы: «Начни приседания в FormCoach», «Сколько я тренировался на этой неделе в FormCoach». Система ищет фразы только в таргете приложения, поэтому они не в пакете.
