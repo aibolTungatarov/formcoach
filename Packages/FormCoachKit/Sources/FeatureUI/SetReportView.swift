@@ -22,6 +22,7 @@ public struct SetReportView: View {
                     VStack(spacing: 24) {
                         header
                         coachCard
+                        HealthOfferCard(setID: report.id)
                         repsSection
                     }
                     .padding()

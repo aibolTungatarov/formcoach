@@ -27,9 +27,19 @@ public enum PersistenceController {
 
     /// - Parameter inMemory: `true` for previews and tests: nothing is written to disk.
     public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
+        guard inMemory else { return try makeContainer(url: StoreLocation.current.prepareForApp()) }
         // CloudKit is off explicitly: it doesn't support unique attributes.
-        try makeContainer(ModelConfiguration(
-            schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none
+        return try makeContainer(ModelConfiguration(
+            schema: schema, isStoredInMemoryOnly: true, groupContainer: .none, cloudKitDatabase: .none
+        ))
+    }
+
+    /// The existing store for widgets and intents, which never create or change it. `nil` before
+    /// the app's first launch, and in widgets of a build without the App Group.
+    public static func makeReadOnlyContainer(at location: StoreLocation = .current) throws -> ModelContainer? {
+        guard let url = location.existingURL else { return nil }
+        return try makeContainer(ModelConfiguration(
+            schema: schema, url: url, allowsSave: false, cloudKitDatabase: .none
         ))
     }
 

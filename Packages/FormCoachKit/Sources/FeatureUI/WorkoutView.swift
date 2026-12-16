@@ -1,6 +1,7 @@
 import SwiftUI
 import FormEngine
 import PoseKit
+import Persistence
 import SwiftData
 
 /// Full-screen workout: camera preview, skeleton overlay, rep counter, set timer and controls.
@@ -88,6 +89,7 @@ public struct WorkoutView: View {
                         // Returning to this screen starts the set.
                         onNext: { self.report = nil }
                     )
+                    .showsRestOutsideApp(session: session, score: report.score, rest: rest)
                     .onAppear { setScreenAlwaysOn(true) }
                     // After a return to the workout, the workout itself keeps the screen on.
                     .onDisappear { if self.report != nil { setScreenAlwaysOn(false) } }
@@ -109,10 +111,11 @@ public struct WorkoutView: View {
         } message: { _ in
             Text("Проверь, есть ли на iPhone свободное место.")
         }
+        .showsWorkoutOutsideApp(session: session, report: report)
         // Coming back from the report starts a new set.
         .onAppear {
             feedback.follow(session)
-            session.start()
+            session.start(number: (try? WorkoutRecorder.upcomingSetNumber(in: modelContext)) ?? 1)
             setScreenAlwaysOn(true)
         }
         .onDisappear {

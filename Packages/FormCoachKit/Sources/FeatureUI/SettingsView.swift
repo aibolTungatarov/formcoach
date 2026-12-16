@@ -71,6 +71,8 @@ struct SettingsView: View {
                         }
                     }
                 }
+
+                HealthSettingsSection()
             }
             .navigationTitle("Настройки")
             .inlineNavigationTitle()

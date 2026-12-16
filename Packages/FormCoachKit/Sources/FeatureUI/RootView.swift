@@ -25,15 +25,17 @@ public struct RootView: View {
 }
 
 struct MainTabView: View {
+    @State private var router = WorkoutRouter.shared
+
     var body: some View {
-        TabView {
-            Tab("Тренировка", systemImage: "figure.strengthtraining.traditional") {
+        TabView(selection: $router.tab) {
+            Tab("Тренировка", systemImage: "figure.strengthtraining.traditional", value: .workout) {
                 ExercisePickerView()
             }
-            Tab("Прогресс", systemImage: "chart.bar.xaxis") {
+            Tab("Прогресс", systemImage: "chart.bar.xaxis", value: .progress) {
                 ProgressScreen()
             }
-            Tab("Тренер", systemImage: "bubble.left.and.bubble.right") {
+            Tab("Тренер", systemImage: "bubble.left.and.bubble.right", value: .coach) {
                 CoachChatView()
             }
         }

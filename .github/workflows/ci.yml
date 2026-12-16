@@ -75,6 +75,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
 
+      - name: Compile watch app
+        run: scripts/check-watch.sh
+
       # `swift test` cannot be used: the package depends on iOS-only frameworks
       # (SwiftData, Vision, AVFoundation), so tests run on the simulator.
       - name: Test FormCoachKit (iOS Simulator)

@@ -116,7 +116,7 @@ public enum WorkoutRepositoryError: Error, Equatable {
 /// Reads saved sets as value snapshots.
 @MainActor
 public struct WorkoutRepository {
-    private let context: ModelContext
+    let context: ModelContext
 
     public init(context: ModelContext) {
         self.context = context

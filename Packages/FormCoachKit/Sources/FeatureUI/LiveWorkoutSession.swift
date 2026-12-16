@@ -119,9 +119,12 @@ final class LiveWorkoutSession {
     // MARK: - Control
 
     /// Starts a new set from zero. Does nothing while one is running.
-    func start() {
+    /// - Parameter number: The set's number in the saved workout, which may have begun on another
+    ///   screen. A set that could not be saved still takes a number, so a smaller one is ignored.
+    func start(number: Int = 1) {
         guard !isActive else { return }
         if !completedReps.isEmpty { setNumber += 1 }
+        setNumber = max(setNumber, number)
         resetSet()
         phase = .starting
         // The previous provider must release the camera first.
