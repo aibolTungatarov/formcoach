@@ -26,15 +26,26 @@ import Testing
     }
 
     @Test func chatListsNewestFirstWithAllFacts() async throws {
-        let history = FakeHistory([
-            .make(day: 0, reps: 5, score: 60),
-            .make(day: 3, .pushUp, reps: 12, score: 91, issues: ["Таз провисает", "Таз провисает"]),
-        ])
+        let older = WorkoutHistoryEntry.make(day: 0, reps: 5, score: 60)
+        let newer = WorkoutHistoryEntry.make(
+            day: 3, .pushUp, reps: 12, score: 91, issues: ["Таз провисает", "Таз провисает"]
+        )
+        let history = FakeHistory([older, newer])
         let text = try await WorkoutHistoryReport.chatContext(from: history)
-        #expect(text.contains("4 декабря: отжимания, 12 повторений, техника 91 из 100, ошибки: Таз провисает ×2"))
-        #expect(text.contains("1 декабря: приседания, 5 повторений, техника 60 из 100, ошибки: нет"))
-        let newer = try #require(text.range(of: "4 декабря")), older = try #require(text.range(of: "1 декабря"))
-        #expect(newer.lowerBound < older.lowerBound)
+        let newerTime = WorkoutHistoryReport.dateTimeText(newer.date), olderTime = WorkoutHistoryReport.dateTimeText(older.date)
+        #expect(text.hasSuffix("""
+        Подходы, сначала новые:
+        Последний подход, \(newerTime): отжимания, 12 повторений, техника 91 из 100, ошибки: Таз провисает ×2
+        \(olderTime): приседания, 5 повторений, техника 60 из 100, ошибки: нет
+        """))
+        #expect(newerTime.hasPrefix("4 декабря, "))
+        #expect(olderTime.hasPrefix("1 декабря, "))
+    }
+
+    @Test func setsOfOneDayDifferInTime() throws {
+        let noon = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 12)))
+        #expect(WorkoutHistoryReport.dateTimeText(noon) == "16 декабря, 12:00")
+        #expect(WorkoutHistoryReport.dateTimeText(noon.addingTimeInterval(300)) == "16 декабря, 12:05")
     }
 
     @Test func latestFiltersByExercise() async throws {

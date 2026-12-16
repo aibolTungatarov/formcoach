@@ -63,14 +63,15 @@ struct WorkoutHistoryReport: Sendable {
     static let emptyText = "Сохранённых подходов пока нет."
     static let unavailableText = "История тренировок сейчас недоступна."
 
-    /// One line per set, for the language model.
+    /// One line per set, for the language model. The latest set is marked and every set has its time:
+    /// with dates alone, the model mixed up the order of sets made on the same day.
     var listText: String {
         guard !entries.isEmpty else { return Self.emptyText }
-        return entries.map { entry in
+        return entries.enumerated().map { index, entry in
             let issues = TemplateCoachService.rankIssues(entry.issues)
                 .map { "\($0.text) ×\($0.count)" }
                 .joined(separator: ", ")
-            return "\(Self.dateText(entry.date)): \(entry.exercise.coachName), "
+            return "\(index == 0 ? "Последний подход, " : "")\(Self.dateTimeText(entry.date)): \(entry.exercise.coachName), "
                 + "\(RussianText.reps(entry.reps)), техника \(entry.score) из 100, "
                 + "ошибки: \(issues.isEmpty ? "нет" : issues)"
         }
@@ -101,6 +102,13 @@ struct WorkoutHistoryReport: Sendable {
 
     static func dateText(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "ru_RU")))
+    }
+
+    static func dateTimeText(_ date: Date) -> String {
+        let time = date.formatted(
+            .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Locale(identifier: "ru_RU"))
+        )
+        return "\(dateText(date)), \(time)"
     }
 
     // MARK: - Chat
